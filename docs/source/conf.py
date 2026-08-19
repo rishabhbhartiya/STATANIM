@@ -54,7 +54,6 @@ autodoc_default_options = {
     "show-inheritance": True,
 }
 
-autodoc_mock_imports = ["manim", "numpy", "scipy", "colour"]
 
 # Do not document private implementation details by default.
 # Members beginning with "_" will normally be excluded.
