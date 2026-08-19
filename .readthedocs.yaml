@@ -6,6 +6,9 @@ build:
     python: "3.11"
   apt_packages:
     - graphviz
+  jobs:
+    post_install:
+      - pip install --no-deps -e .
 
 sphinx:
   configuration: docs/source/conf.py
