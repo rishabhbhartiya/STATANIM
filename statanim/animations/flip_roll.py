@@ -1641,7 +1641,7 @@ class DiceSumAccumulator(VGroup):
 
     def build_normal_overlay(self) -> VGroup:
         """Build a normal approximation overlay (useful for n_dice ≥ 3)."""
-        import numpy as np as _np
+        import numpy as _np
         mu_sum = self.n_dice * (self.n_faces + 1) / 2
         var_one = (self.n_faces ** 2 - 1) / 12
         sigma_sum = np.sqrt(self.n_dice * var_one)

@@ -1,23 +1,33 @@
 [build-system]
-requires      = ["setuptools>=68", "wheel"]
+requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name            = "statanim"
-version         = "0.1.6"
-description     = "A Manim extension for animated statistical visualisations — distributions, regression, probability, inference and more."
-readme          = "README.md"
-license         = "MIT"
-license-files   = ["LICENSE"]
+name = "statanim"
+version = "0.1.8"
+description = "A Manim extension for animated statistical visualisations — distributions, regression, probability, inference and more."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.10"
-authors         = [
-    { name = "Rishabh Bhartiya", email = "rishabh.bhartiya.in@gmail.com" }
+
+authors = [
+    { name = "Rishabh Bhartiya", email = "rishabhbhartiya.in@gmail.com" }
 ]
+
 keywords = [
-    "manim", "statistics", "animation", "data-science",
-    "probability", "regression", "distribution", "education",
-    "visualisation", "math"
+    "manim",
+    "statistics",
+    "animation",
+    "data-science",
+    "probability",
+    "regression",
+    "distribution",
+    "education",
+    "visualisation",
+    "math",
 ]
+
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Education",
@@ -31,10 +41,12 @@ classifiers = [
     "Programming Language :: Python :: 3.12",
     "Operating System :: OS Independent",
 ]
+
 dependencies = [
     "manim>=0.18.0",
     "numpy>=1.24",
     "scipy>=1.10",
+    "colour",
 ]
 
 [project.optional-dependencies]
@@ -46,13 +58,13 @@ dev = [
 ]
 
 [project.urls]
-Homepage      = "https://github.com/rishabhbhartiya/statanim"
-Documentation = "https://github.com/rishabhbhartiya/statanim/blob/main/API_REFERENCE.md"
+Homepage = "https://github.com/rishabhbhartiya/statanim"
+Documentation = "https://github.com/rishabhbhartiya/statanim"
 "Bug Tracker" = "https://github.com/rishabhbhartiya/statanim/issues"
-"Source Code"  = "https://github.com/rishabhbhartiya/statanim"
+"Source Code" = "https://github.com/rishabhbhartiya/statanim"
 
 [tool.setuptools.packages.find]
-where   = ["."]
+where = ["."]
 include = ["statanim*"]
 exclude = ["sample*", "examples*", "videos*", "tests*"]
 

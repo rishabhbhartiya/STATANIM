@@ -1,0 +1,133 @@
+/* -------------------------------------------------
+   StatAnim documentation
+   ------------------------------------------------- */
+
+.wy-nav-content {
+    max-width: none;
+    padding: 2rem 4rem;
+}
+
+.wy-nav-content-wrap {
+    background: #ffffff;
+}
+
+.rst-content {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+
+/* -------------------------------------------------
+   Sidebar logo
+   ------------------------------------------------- */
+
+.wy-side-nav-search>a img.logo {
+    max-width: 180px;
+    height: auto;
+    margin: 0 auto 12px;
+}
+
+
+/* -------------------------------------------------
+   Hero
+   ------------------------------------------------- */
+
+.statnim-hero {
+    margin: -1rem 0 2rem;
+    padding: 3rem;
+    border-radius: 14px;
+    background: linear-gradient(135deg,
+            #f5f7fa 0%,
+            #e9eef5 100%);
+    border: 1px solid #dfe5ec;
+}
+
+.statnim-hero-content {
+    max-width: 900px;
+}
+
+.statnim-hero h1 {
+    margin-bottom: 0.5rem;
+    font-size: 3rem;
+}
+
+.statnim-hero p {
+    font-size: 1.25rem;
+    line-height: 1.7;
+    margin-bottom: 1.5rem;
+}
+
+
+/* -------------------------------------------------
+   Navigation buttons
+   ------------------------------------------------- */
+
+.statnim-links {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.statnim-button {
+    display: inline-block;
+    padding: 0.65rem 1.1rem;
+    border-radius: 7px;
+    background: #2980b9;
+    color: white !important;
+    text-decoration: none !important;
+    font-weight: 600;
+}
+
+.statnim-button:hover {
+    background: #1f6694;
+}
+
+
+/* -------------------------------------------------
+   Badges
+   ------------------------------------------------- */
+
+.rst-content img {
+    vertical-align: middle;
+}
+
+.rst-content .image-reference {
+    border-bottom: none;
+}
+
+
+/* -------------------------------------------------
+   API headings
+   ------------------------------------------------- */
+
+.rst-content h1 {
+    margin-top: 0;
+}
+
+.rst-content h2 {
+    margin-top: 2.5rem;
+}
+
+.rst-content h3 {
+    margin-top: 2rem;
+}
+
+
+/* -------------------------------------------------
+   Code blocks
+   ------------------------------------------------- */
+
+.rst-content div.highlight {
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+
+/* -------------------------------------------------
+   Inheritance diagrams
+   ------------------------------------------------- */
+
+.rst-content img.graphviz {
+    max-width: 100%;
+    height: auto;
+}
