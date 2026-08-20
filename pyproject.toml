@@ -4,11 +4,10 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "statanim"
-version = "0.1.8"
+version = "0.1.9"
 description = "A Manim extension for animated statistical visualisations — distributions, regression, probability, inference and more."
 readme = "README.md"
-license = "MIT"
-license-files = ["LICENSE"]
+license = { file = "LICENSE" }
 requires-python = ">=3.10"
 
 authors = [
@@ -32,6 +31,7 @@ classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Education",
     "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
     "Topic :: Scientific/Engineering :: Mathematics",
     "Topic :: Scientific/Engineering :: Visualization",
     "Topic :: Education",
@@ -59,7 +59,7 @@ dev = [
 
 [project.urls]
 Homepage = "https://github.com/rishabhbhartiya/statanim"
-Documentation = "https://github.com/rishabhbhartiya/statanim"
+Documentation = "https://statanim.readthedocs.io"
 "Bug Tracker" = "https://github.com/rishabhbhartiya/statanim/issues"
 "Source Code" = "https://github.com/rishabhbhartiya/statanim"
 
