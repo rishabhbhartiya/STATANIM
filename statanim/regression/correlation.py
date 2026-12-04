@@ -29,7 +29,7 @@ Design notes
 * Manim mobjects follow the ``VGroup`` sub-class pattern established in
   Card3D: __init__ builds sub-mobjects, public methods return Animation objects.
 * All colour constants are pulled from core.colors so every mobject respects
-  the active StatsTheme.
+  the active ColorTheme.
 * SciPy is an optional dependency for p-value computation; if absent the
   module falls back to NumPy-only implementations with a user warning.
 """
@@ -77,6 +77,7 @@ try:
         interpolate_color as _ic,
         SurroundingRectangle,
     )
+    from statanim.core.latex import MathTex, Tex  # LaTeX-optional versions
     interpolate_color = lambda c1, c2, t: _ic(ManimColor(c1), ManimColor(c2), t)
     _MANIM_AVAILABLE = True
 except ImportError:
@@ -91,7 +92,7 @@ try:
         REGRESSION_FAMILY, NORMAL_FAMILY, INFERENCE_FAMILY,
         DISCRETE_FAMILY, NEUTRAL_FAMILY,
         DARK_THEME, LIGHT_THEME,
-        StatColor, ColorFamily, StatsTheme,
+        StatColor, ColorFamily, ColorTheme,
         PURPLE_600, PURPLE_200, PURPLE_800,
         CORAL_600, CORAL_200,
         TEAL_600, TEAL_200,
@@ -255,7 +256,7 @@ class CorrelationResult:
     # ------------------------------------------------------------------
 
     def to_formula(self) -> "TexFormula":
-        """
+        r"""
         Return a ``TexFormula`` showing the result as a typeset equation, e.g.::
 
             r = 0.774^{**}\quad (n=30,\; p=5.3 \times 10^{-7})

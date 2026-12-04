@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: anova-teaching-methods
+expected_outcome: |
+  An ANOVA video (mp4) built from exactly these three lists with Tukey post-hoc, plus a short reply that quotes F(2, 15) of about 28.2, the p-value (about 8e-6), that all three pairs differ in Tukey HSD, and at least one assumption of ANOVA.

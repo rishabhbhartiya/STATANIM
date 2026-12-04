@@ -22,12 +22,21 @@ sys.path.insert(0, os.path.abspath("../.."))
 project = "Statanim"
 copyright = "2026, Rishabh Bhartiya"
 author = "Rishabh Bhartiya"
-release = "0.1.6"
+try:
+    from importlib.metadata import version as _version
+    release = _version("statanim")
+except Exception:  # package not installed (e.g. local checkout)
+    release = "0.0.0+unknown"
+version = ".".join(release.split(".")[:2])
 
 
 # -- General configuration ---------------------------------------------------
 
+import os, sys
+sys.path.insert(0, os.path.abspath("_ext"))
+
 extensions = [
+    "safe_docstrings",   # makes free-form docstrings build cleanly (see _ext/safe_docstrings.py)
     # Python API documentation
     "sphinx.ext.autodoc",
     "sphinx.ext.autosummary",
@@ -108,3 +117,6 @@ html_static_path = ["_static"]
 html_css_files = [
     "custom.css",
 ]
+
+# Attributes sections become :ivar: fields (avoids ambiguous cross-references such as ``n``).
+napoleon_use_ivar = True

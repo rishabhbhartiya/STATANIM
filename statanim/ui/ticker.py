@@ -63,6 +63,7 @@ import math
 from dataclasses import dataclass, field
 from enum import Enum, auto
 from typing import Callable, Dict, List, Optional, Sequence, Tuple, Union
+from statanim.core.compat import renamed_kwargs
 
 # ---------------------------------------------------------------------------
 # Graceful Manim import
@@ -88,6 +89,7 @@ try:
         interpolate_color as _ic,
         ValueTracker,
     )
+    from statanim.core.latex import DecimalNumber, Integer, MathTex  # LaTeX-optional versions
     interpolate_color = lambda c1, c2, t: _ic(ManimColor(c1), ManimColor(c2), t)
     _MANIM_AVAILABLE = True
 except ImportError:
@@ -1432,17 +1434,18 @@ class CorrelationTicker3D(Ticker3D):
             mn.UpdateFromFunc(self.value_mob, _cleanup, run_time=0.001),
         )
 
+    @renamed_kwargs(lo="ci_lower", hi="ci_upper")
     def show_ci_annotation(
         self,
-        lo:       float,
-        hi:       float,
+        ci_lower:       float,
+        ci_upper:       float,
         run_time: float = 0.6,
     ) -> "mn.Animation":
         """Fade in a CI annotation text below the badge."""
         _require_manim("show_ci_annotation")
-        self._ci_low  = lo
-        self._ci_high = hi
-        ci_str = f"95% CI [{lo:+.3f}, {hi:+.3f}]"
+        self._ci_low  = ci_lower
+        self._ci_high = ci_upper
+        ci_str = f"95% CI [{ci_lower:+.3f}, {ci_upper:+.3f}]"
         ci_color = ManimColor(GRAY_400.hex) if _COLORS_AVAILABLE else GRAY
         self.ci_mob.become(
             Text(ci_str, font_size=14, color=ci_color)

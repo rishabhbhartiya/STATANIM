@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: visits-csv-forecast
+expected_outcome: |
+  A time-series video built from visits.csv that handles the trend (differencing, d=1) and shows ACF, PACF and a 20-step forecast with a band; the reply explains the choice and the limits (no seasonality/MA terms).
+
+context:
+  scaffold_script: place-files.sh

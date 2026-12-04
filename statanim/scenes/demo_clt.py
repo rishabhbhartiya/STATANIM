@@ -1,7 +1,7 @@
 """
 statanim/scenes/demo_clt.py
 ================================
-CLTDemo — A complete, cinematic Central Limit Theorem demonstration scene.
+CLTDemoScene — A complete, cinematic Central Limit Theorem demonstration scene.
 
 Story arc (8 acts)
 ------------------
@@ -105,6 +105,7 @@ from manim import (
     ManimColor,
     VMobject,
 )
+from statanim.core.latex import MathTex  # LaTeX-optional versions
 interpolate_color = lambda c1, c2, t: _ic(ManimColor(c1), ManimColor(c2), t)
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -914,14 +915,14 @@ class _SEPanel(VGroup):
 # The full demo scene
 # ─────────────────────────────────────────────────────────────────────────────
 
-class CLTDemo(Scene):
+class CLTDemoScene(Scene):
     """
     Central Limit Theorem cinematic demonstration.
 
     Run with:
-        manim -pql demo_clt.py CLTDemo
+        manim -pql demo_clt.py CLTDemoScene
     For high quality:
-        manim -pqh demo_clt.py CLTDemo
+        manim -pqh demo_clt.py CLTDemoScene
     """
 
     # ── Population parameters ─────────────────────────────────────────
@@ -1755,3 +1756,17 @@ class CLTDemo(Scene):
         self.wait(2.0)
         self.play(FadeOut(VGroup(end_bg, end_title, end_sub)),
                   run_time=0.9)
+
+
+# ── deprecated names (renamed so every public class name has exactly one owner) ──
+_DEPRECATED_ALIASES = {'CLTDemo': 'CLTDemoScene'}
+
+
+def __getattr__(name):
+    new = _DEPRECATED_ALIASES.get(name)
+    if new is None:
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    import warnings
+    warnings.warn(f"{__name__}.{name} was renamed to {new}; the old name will be removed in a future release.",
+                  DeprecationWarning, stacklevel=2)
+    return globals()[new]

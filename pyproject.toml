@@ -1,17 +1,18 @@
 [build-system]
-requires = ["setuptools>=68", "wheel"]
+requires = ["setuptools>=77", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "statanim"
-version = "0.1.9"
+version = "0.2.0"
 description = "A Manim extension for animated statistical visualisations — distributions, regression, probability, inference and more."
 readme = "README.md"
-license = { file = "LICENSE" }
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.10"
 
 authors = [
-    { name = "Rishabh Bhartiya", email = "rishabhbhartiya.in@gmail.com" }
+    { name = "Rishabh Bhartiya", email = "rishabh.bhartiya.in@gmail.com" }
 ]
 
 keywords = [
@@ -31,7 +32,6 @@ classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Education",
     "Intended Audience :: Science/Research",
-    "License :: OSI Approved :: MIT License",
     "Topic :: Scientific/Engineering :: Mathematics",
     "Topic :: Scientific/Engineering :: Visualization",
     "Topic :: Education",
@@ -55,6 +55,12 @@ dev = [
     "twine",
     "pytest>=7.0",
     "pytest-cov",
+    "ruff",
+]
+docs = [
+    "sphinx>=7.0",
+    "sphinx_rtd_theme>=2.0",
+    "sphinxcontrib-mermaid>=0.9",
 ]
 
 [project.urls]
@@ -69,4 +75,13 @@ include = ["statanim*"]
 exclude = ["sample*", "examples*", "videos*", "tests*"]
 
 [tool.setuptools.package-data]
-statanim = ["py.typed"]
+statanim = ["py.typed", "*.pyi"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "render: renders a real Manim scene (slow; needs ffmpeg and LaTeX)",
+]
+filterwarnings = [
+    "ignore::DeprecationWarning",
+]

@@ -92,6 +92,7 @@ from manim import (
     ManimColor, color_to_rgb, rgba_to_color, color_to_rgba,
     rate_functions, smooth,
 )
+from statanim.core.latex import MathTex  # LaTeX-optional versions
 
 # ---------------------------------------------------------------------------
 # Colour helpers
@@ -739,9 +740,9 @@ class NormalCurve3D(VGroup):
         label: bool = True,
         scene: Optional[ThreeDScene] = None,
     ) -> VGroup:
-        """Shade the region under the curve between *x_lo* and *x_hi*.
+        """Shade the region under the curve between *x_min* and *x_max*.
 
-        Computes P(x_lo ≤ X ≤ x_hi) analytically.
+        Computes P(x_min ≤ X ≤ x_max) analytically.
         """
         lo = max(x_min, self._x_min - self.x_pos)
         hi = min(x_max, self._x_max - self.x_pos)

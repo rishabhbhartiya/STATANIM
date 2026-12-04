@@ -55,6 +55,7 @@ from manim import (
     ManimColor, Rotate, rate_functions,
     DEGREES, Arrow, Dot,
 )
+from statanim.core.latex import DecimalNumber, MathTex  # LaTeX-optional versions
 interpolate_color = lambda c1, c2, t: _ic(ManimColor(c1), ManimColor(c2), t)
 
 
@@ -554,7 +555,7 @@ class _ResidualArrows(VGroup):
                 end=point_w,
                 color=color,
                 stroke_width=cfg.residual_stroke_width,
-                tip_length=0.06,
+                height=0.06,
             )
             self.arrows.append(arr)
             self.add(arr)

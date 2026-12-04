@@ -53,6 +53,7 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
 # ---------------------------------------------------------------------------
 try:
     from manim import MathTex, Tex, ManimColor  # type: ignore
+    from statanim.core.latex import MathTex, Tex  # LaTeX-optional versions
     _MANIM_AVAILABLE = True
 except ImportError:
     _MANIM_AVAILABLE = False
@@ -492,13 +493,15 @@ def std_dev(sample: bool = True) -> str:
 
 
 def coeff_of_variation() -> str:
-    return rf"CV = {_frac(r'\sigma', r'\mu')} \times 100\%"
+    frac = _frac(r"\sigma", r"\mu")        # computed outside the f-string: backslashes inside {} need Python 3.12+
+    return rf"CV = {frac} \times 100\%"
 
 
 def skewness() -> str:
+    _fs501_0 = _frac(_expected(r'(X - \mu)^3'), r'\sigma^3')
     return (
         rf"\gamma_1 = "
-        rf"{_frac(_expected(r'(X - \mu)^3'), r'\sigma^3')}"
+        rf"{_fs501_0}"
     )
 
 
@@ -536,9 +539,10 @@ def coefficient_of_determination() -> str:
 def conditional_probability(
     A: str = "A", B: str = "B"
 ) -> str:
+    _fs541_0 = _frac('P(' + A + r' \cap ' + B + ')', 'P(' + B + ')')
     return (
         rf"P({A} \mid {B}) = "
-        rf"{_frac('P(' + A + r' \cap ' + B + ')', 'P(' + B + ')')}"
+        rf"{_fs541_0}"
     )
 
 
@@ -561,9 +565,10 @@ def bayes_theorem(
     likelihood  = rf"P({B} \mid {A})"
     prior       = rf"P({A})"
     evidence    = rf"P({B})"
+    _fs566_0 = _frac(likelihood + r' \cdot ' + prior, evidence)
     return (
         rf"P({A} \mid {B}) = "
-        rf"{_frac(likelihood + r' \cdot ' + prior, evidence)}"
+        rf"{_fs566_0}"
     )
 
 
@@ -614,9 +619,10 @@ def pmf_poisson(
     lam: str = r"\lambda",
     k: str = "k",
 ) -> str:
+    _fs619_0 = _frac(_exp('-' + lam) + r' \cdot ' + lam + '^{' + k + '}', k + '!')
     return (
         rf"P(X={k}) = "
-        rf"{_frac(_exp('-' + lam) + r' \cdot ' + lam + '^{' + k + '}', k + '!')}"
+        rf"{_fs619_0}"
     )
 
 
@@ -644,9 +650,10 @@ def pmf_hypergeometric(
     n: str = "n",
     k: str = "k",
 ) -> str:
+    _fs649_0 = _frac(_binom_coef(K, k) + r' \cdot ' + _binom_coef(N+'-'+K, n+'-'+k), _binom_coef(N, n))
     return (
         rf"P(X={k}) = "
-        rf"{_frac(_binom_coef(K, k) + r' \cdot ' + _binom_coef(N+'-'+K, n+'-'+k), _binom_coef(N, n))}"
+        rf"{_fs649_0}"
     )
 
 
@@ -692,18 +699,21 @@ def pdf_normal(
 
 
 def pdf_standard_normal(x: str = "x") -> str:
+    _fs697_0 = _frac('1', r'\sqrt{2\pi}')
     return (
         rf"\phi({x}) = "
-        rf"{_frac('1', r'\sqrt{2\pi}')}"
+        rf"{_fs697_0}"
         rf" \exp\!\left( {_frac('-' + x + '^2', '2')} \right)"
     )
 
 
 def cdf_standard_normal(x: str = "x") -> str:
+    _fs705_0 = _frac('1', r'\sqrt{2\pi}')
+    _fs705_1 = _integral(_exp(_frac('-t^2', '2')), dx='t', lower=r'-\infty', upper=x)
     return (
         rf"\Phi({x}) = "
-        rf"{_frac('1', r'\sqrt{2\pi}')}"
-        rf" {_integral(_exp(_frac('-t^2', '2')), dx='t', lower=r'-\infty', upper=x)}"
+        rf"{_fs705_0}"
+        rf" {_fs705_1}"
     )
 
 
@@ -749,9 +759,10 @@ def pdf_chi_squared(
     x: str = "x",
 ) -> str:
     half_k = _frac(k, "2")
+    _fs754_0 = _frac(_power(x, half_k + '-1') + _exp('-' + x + '/2'), _power('2', half_k) + r'\,\Gamma(' + half_k + ')')
     return (
         rf"f({x}) = "
-        rf"{_frac(_power(x, half_k + '-1') + _exp('-' + x + '/2'), _power('2', half_k) + r'\,\Gamma(' + half_k + ')')}"
+        rf"{_fs754_0}"
         rf", \quad {x} > 0"
     )
 
@@ -760,9 +771,10 @@ def pdf_student_t(
     nu: str = r"\nu",
     x: str = "x",
 ) -> str:
+    _fs765_0 = _frac(_gamma_func(Fence.paren(nu + '+1') + '/2'), _sqrt(r'\pi ' + nu) + r'\,' + _gamma_func(nu + '/2'))
     return (
         rf"f({x}) = "
-        rf"{_frac(_gamma_func(Fence.paren(nu + '+1') + '/2'), _sqrt(r'\pi ' + nu) + r'\,' + _gamma_func(nu + '/2'))}"
+        rf"{_fs765_0}"
         rf"\left(1 + {_frac(x + '^2', nu)}\right)^{{-({nu}+1)/2}}"
     )
 
@@ -785,10 +797,12 @@ def pdf_lognormal(
     sigma: str = r"\sigma",
     x: str = "x",
 ) -> str:
+    _fs790_0 = _frac('1', x + sigma + r'\sqrt{2\pi}')
+    _fs790_1 = _frac(r'-(\ln ' + x + '-' + mu + ')^2', '2' + sigma + '^2')
     return (
         rf"f({x}) = "
-        rf"{_frac('1', x + sigma + r'\sqrt{2\pi}')}"
-        rf"\exp\!\left({_frac(r'-(\ln ' + x + '-' + mu + ')^2', '2' + sigma + '^2')}\right)"
+        rf"{_fs790_0}"
+        rf"\exp\!\left({_fs790_1}\right)"
         rf", \quad {x} > 0"
     )
 
@@ -811,9 +825,10 @@ def pdf_cauchy(
     gamma: str = r"\gamma",
     x: str = "x",
 ) -> str:
+    _fs816_0 = _frac('1', r'\pi ' + gamma)
     return (
         rf"f({x}) = "
-        rf"{_frac('1', r'\pi ' + gamma)}"
+        rf"{_fs816_0}"
         rf"\left[1 + \left({_frac(x + '-' + x0, gamma)}\right)^2\right]^{{-1}}"
     )
 
@@ -823,8 +838,9 @@ def pdf_pareto(
     alpha: str = r"\alpha",
     x: str = "x",
 ) -> str:
+    _fs828_0 = _frac(alpha + x_m + r'^\alpha', _power(x, r'\alpha+1'))
     return (
-        rf"f({x}) = {_frac(alpha + x_m + r'^\alpha', _power(x, r'\alpha+1'))}"
+        rf"f({x}) = {_fs828_0}"
         rf", \quad {x} \geq {x_m}"
     )
 
@@ -861,7 +877,8 @@ def expected_value_discrete(
     xi: str = "x_i",
     pi: str = "p_i",
 ) -> str:
-    return rf"{_expected(X)} = {_sum(xi + r'\,' + pi, 'i=1', 'n')}"
+    _fs866_0 = _sum(xi + r'\,' + pi, 'i=1', 'n')
+    return rf"{_expected(X)} = {_fs866_0}"
 
 
 def expected_value_continuous(
@@ -869,7 +886,8 @@ def expected_value_continuous(
     x: str = "x",
     f: str = "f(x)",
 ) -> str:
-    return rf"{_expected(X)} = {_integral(x + r'\,' + f)}"
+    _fs874_0 = _integral(x + r'\,' + f)
+    return rf"{_expected(X)} = {_fs874_0}"
 
 
 def variance_definition(
@@ -908,23 +926,26 @@ def entropy_discrete(
     X: str = "X",
     p: str = "p",
 ) -> str:
+    _fs913_0 = _sum(p + r'(x) \log_2 ' + p + r'(x)', r'x \in \mathcal{X}', '')
     return (
         rf"H({X}) = -"
-        rf"{_sum(p + r'(x) \log_2 ' + p + r'(x)', r'x \in \mathcal{X}', '')}"
+        rf"{_fs913_0}"
     )
 
 
 def entropy_continuous(X: str = "X", f: str = "f") -> str:
+    _fs920_0 = _integral(f + r'(x) \ln ' + f + r'(x)')
     return (
         rf"h({X}) = -"
-        rf"{_integral(f + r'(x) \ln ' + f + r'(x)')}"
+        rf"{_fs920_0}"
     )
 
 
 def kl_divergence(P: str = "P", Q: str = "Q") -> str:
+    _fs927_0 = _sum(p + r'(x) \ln ' + _frac(p + r'(x)', q + r'(x)'), r'x', '')
     return (
         rf"D_{{\mathrm{{KL}}}}({P} \| {Q}) = "
-        rf"{_sum(p + r'(x) \ln ' + _frac(p + r'(x)', q + r'(x)'), r'x', '')}"
+        rf"{_fs927_0}"
         .replace("p", P.lower()).replace("q", Q.lower())
     )
 
@@ -938,9 +959,10 @@ def mutual_information(X: str = "X", Y: str = "Y") -> str:
 
 def cross_entropy(P: str = "P", Q: str = "Q") -> str:
     p, q = P.lower(), Q.lower()
+    _fs943_0 = _sum(p + r'(x) \log ' + q + r'(x)', 'x', '')
     return (
         rf"H({P}, {Q}) = -"
-        rf"{_sum(p + r'(x) \log ' + q + r'(x)', 'x', '')}"
+        rf"{_fs943_0}"
     )
 
 
@@ -987,14 +1009,16 @@ def z_test_statistic(
     sigma: str = r"\sigma",
     n: str = "n",
 ) -> str:
-    return rf"Z = {_frac(r'\bar{x} - ' + mu0, _frac(sigma, _sqrt(n)))}"
+    _fs992_0 = _frac(r'\bar{x} - ' + mu0, _frac(sigma, _sqrt(n)))
+    return rf"Z = {_fs992_0}"
 
 
 def t_test_statistic(
     mu0: str = r"\mu_0",
     n: str = "n",
 ) -> str:
-    return rf"T = {_frac(r'\bar{x} - ' + mu0, _frac('s', _sqrt(n)))}"
+    _fs999_0 = _frac(r'\bar{x} - ' + mu0, _frac('s', _sqrt(n)))
+    return rf"T = {_fs999_0}"
 
 
 def t_test_two_sample(pooled: bool = False) -> str:
@@ -1006,11 +1030,13 @@ def t_test_two_sample(pooled: bool = False) -> str:
             )
         )
         se = sp + r" \sqrt{" + _frac("1", "n_1") + "+" + _frac("1", "n_2") + "}"
-        return rf"T = {_frac(r'\bar{x}_1 - \bar{x}_2', se)}"
+        _fs1011_0 = _frac(r'\bar{x}_1 - \bar{x}_2', se)
+        return rf"T = {_fs1011_0}"
     se = _sqrt(
         _frac(r"s_1^2", r"n_1") + "+" + _frac(r"s_2^2", r"n_2")
     )
-    return rf"T = {_frac(r'\bar{x}_1 - \bar{x}_2', se)}"
+    _fs1015_0 = _frac(r'\bar{x}_1 - \bar{x}_2', se)
+    return rf"T = {_fs1015_0}"
 
 
 def chi_sq_test_statistic() -> str:
@@ -1031,9 +1057,10 @@ def power_function(alpha: str = r"\alpha") -> str:
 
 
 def likelihood_ratio_test() -> str:
+    _fs1036_0 = _frac(r'L(\hat{\theta}_0)', r'L(\hat{\theta})')
     return (
         rf"\Lambda = "
-        rf"{_frac(r'L(\hat{\theta}_0)', r'L(\hat{\theta})')}"
+        rf"{_fs1036_0}"
         r",\quad -2\ln\Lambda \sim \chi^2_k"
     )
 
@@ -1125,9 +1152,10 @@ def mle_definition() -> str:
 
 
 def log_likelihood() -> str:
+    _fs1130_0 = _sum(r'\ln f(x_i \mid \theta)', 'i=1', 'n')
     return (
         rf"\ell(\theta) = \ln L(\theta) = "
-        rf"{_sum(r'\ln f(x_i \mid \theta)', 'i=1', 'n')}"
+        rf"{_fs1130_0}"
     )
 
 
@@ -1139,9 +1167,10 @@ def method_of_moments(k: str = "k") -> str:
 
 
 def fisher_information(theta: str = r"\theta") -> str:
+    _fs1144_0 = _expected(_frac(r'\partial^2 \ln f(X;\,' + theta + r')', r'\partial ' + theta + '^2'))
     return (
         rf"I({theta}) = "
-        rf"-{_expected(_frac(r'\partial^2 \ln f(X;\,' + theta + r')', r'\partial ' + theta + '^2'))}"
+        rf"-{_fs1144_0}"
     )
 
 
@@ -1599,6 +1628,7 @@ def _build_normal_pdf_formula() -> TexFormula:
     exponent   = _frac(r"-(x - \mu)^2", r"2\sigma^2")
     kernel     = _exp(exponent)
     raw        = rf"f(x \mid \mu,\, \sigma^2) = {norm_const} {kernel}"
+    _fs1604_0 = _frac('1', r'\sqrt{2\pi}')
     return TexFormula(
         name        = "normal_pdf",
         raw         = raw,
@@ -1623,7 +1653,7 @@ def _build_normal_pdf_formula() -> TexFormula:
             ),
             TexDerivationStep(
                 lhs=r"\text{standard normal: } \mu=0,\, \sigma=1",
-                rhs=rf"\phi(x) = {_frac('1', r'\sqrt{2\pi}')} e^{{-x^2/2}}",
+                rhs=rf"\phi(x) = {_fs1604_0} e^{{-x^2/2}}",
                 annotation="Substitute μ=0, σ=1",
             ),
         ],
@@ -1636,9 +1666,10 @@ def _build_bayes_formula() -> TexFormula:
     prior      = r"P(A)"
     evidence   = r"P(B)"
     posterior  = r"P(A \mid B)"
+    _fs1641_0 = _frac(likelihood + r' \cdot ' + prior, evidence)
     raw = (
         rf"{posterior} = "
-        rf"{_frac(likelihood + r' \cdot ' + prior, evidence)}"
+        rf"{_fs1641_0}"
     )
     return TexFormula(
         name        = "bayes_theorem",

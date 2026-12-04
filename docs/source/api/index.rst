@@ -23,3 +23,4 @@ names begin with ``_`` are filtered by the Sphinx configuration.
    animations
    props
    ui
+   quick

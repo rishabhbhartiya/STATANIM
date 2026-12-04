@@ -104,6 +104,7 @@ from manim import (
     # Camera
     config as manim_config,
 )
+from statanim.core.latex import MathTex  # LaTeX-optional versions
 
 # ---------------------------------------------------------------------------
 # Shared colour helpers

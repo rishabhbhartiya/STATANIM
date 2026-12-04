@@ -132,6 +132,7 @@ from manim import (
     ManimColor,
     VMobject,
 )
+from statanim.core.latex import MathTex  # LaTeX-optional versions
 interpolate_color = lambda c1, c2, t: _ic(ManimColor(c1), ManimColor(c2), t)
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -1117,6 +1118,7 @@ class SamplingDistribution3D(VGroup):
         self._baseline    = baseline_y
         self._panel_h     = panel_h
         self._max_samples = max_samples
+        self._hist_panel_w = hist_panel_w   # needed by _hist_px() during construction
         self._rng         = np.random.default_rng(seed)
         self.k_drawn      = 0
         self.means: list[float] = []

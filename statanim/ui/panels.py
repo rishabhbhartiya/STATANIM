@@ -95,6 +95,7 @@ from manim import (
     ManimColor,
     DEGREES,
 )
+from statanim.core.latex import DecimalNumber, MathTex  # LaTeX-optional versions
 interpolate_color = lambda c1, c2, t: _ic(ManimColor(c1), ManimColor(c2), t)
 
 
@@ -1298,7 +1299,7 @@ class ComparisonPanel3D(VGroup):
 # ---------------------------------------------------------------------------
 
 class DistributionInfoPanel3D(VGroup):
-    """Specialised information panel for probability distributions.
+    r"""Specialised information panel for probability distributions.
 
     Shows: name, PDF/PMF formula, parameter table, key statistics.
 

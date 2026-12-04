@@ -21,7 +21,7 @@ OLS regression residuals:
            HomoscedasticityResult, AutocorrResult, LinearityResult,
            ResidualDiagnostics (bundle of all four).
 
-  Layer D  Manim mobjects               — ResidualVsFittedPlot, QQPlot3D,
+  Layer D  Manim mobjects               — ResidualVsFittedPlot, ResidualQQPlot3D,
            ScaleLocationPlot, InfluencePlot3D, ACFPlot3D, DiagnosticPanel.
 
   Layer E  Scene-level animations       — build_diagnostic_scene,
@@ -98,6 +98,7 @@ try:
         interpolate_color as _ic,
         SurroundingRectangle,
     )
+    from statanim.core.latex import MathTex  # LaTeX-optional versions
     interpolate_color = lambda c1, c2, t: _ic(ManimColor(c1), ManimColor(c2), t)
     _MANIM_AVAILABLE = True
 except ImportError:
@@ -1385,10 +1386,10 @@ class ResidualVsFittedPlot(VGroup if _MANIM_AVAILABLE else object):  # type: ign
 
 
 # ---------------------------------------------------------------------------
-# QQPlot3D
+# ResidualQQPlot3D
 # ---------------------------------------------------------------------------
 
-class QQPlot3D(VGroup if _MANIM_AVAILABLE else object):  # type: ignore
+class ResidualQQPlot3D(VGroup if _MANIM_AVAILABLE else object):  # type: ignore
     """
     Normal Q-Q plot of residuals.
 
@@ -1424,7 +1425,7 @@ class QQPlot3D(VGroup if _MANIM_AVAILABLE else object):  # type: ignore
         title:          str   = "Normal Q-Q",
         **kwargs,
     ) -> None:
-        _require_manim("QQPlot3D")
+        _require_manim("ResidualQQPlot3D")
         super().__init__(**kwargs)
 
         self._diag   = diag
@@ -2010,7 +2011,7 @@ class DiagnosticPanel(VGroup if _MANIM_AVAILABLE else object):  # type: ignore
     Key sub-mobjects
     ----------------
     .rvf_plot   : ResidualVsFittedPlot
-    .qq_plot    : QQPlot3D
+    .qq_plot    : ResidualQQPlot3D
     .sl_plot    : ScaleLocationPlot
     .infl_plot  : InfluencePlot3D
 
@@ -2036,7 +2037,7 @@ class DiagnosticPanel(VGroup if _MANIM_AVAILABLE else object):  # type: ignore
 
         self.rvf_plot  = ResidualVsFittedPlot(diag, width=w, height=h,
                                                title="Residuals vs Fitted")
-        self.qq_plot   = QQPlot3D(diag,           width=w, height=h,
+        self.qq_plot   = ResidualQQPlot3D(diag,           width=w, height=h,
                                    title="Normal Q-Q")
         self.sl_plot   = ScaleLocationPlot(diag,  width=w, height=h,
                                            title="Scale-Location")
@@ -2584,7 +2585,7 @@ __all__ = [
 
     # Layer D — Manim mobjects
     "ResidualVsFittedPlot",
-    "QQPlot3D",
+    "ResidualQQPlot3D",
     "ScaleLocationPlot",
     "InfluencePlot3D",
     "ACFPlot3D",
@@ -2598,3 +2599,17 @@ __all__ = [
     # Layer F — formula registry
     "RESIDUAL_FORMULAS",
 ]
+
+
+# ── deprecated names (renamed so every public class name has exactly one owner) ──
+_DEPRECATED_ALIASES = {'QQPlot3D': 'ResidualQQPlot3D'}
+
+
+def __getattr__(name):
+    new = _DEPRECATED_ALIASES.get(name)
+    if new is None:
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    import warnings
+    warnings.warn(f"{__name__}.{name} was renamed to {new}; the old name will be removed in a future release.",
+                  DeprecationWarning, stacklevel=2)
+    return globals()[new]

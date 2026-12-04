@@ -36,3 +36,51 @@ Sampling Distributions and CLT
    :members:
    :show-inheritance:
    :member-order: bysource
+
+One-way ANOVA
+-------------
+
+.. automodule:: statanim.inference.anova
+   :members:
+   :show-inheritance:
+   :member-order: bysource
+
+Chi-square tests
+----------------
+
+.. automodule:: statanim.inference.chi_square
+   :members:
+   :show-inheritance:
+   :member-order: bysource
+
+Maximum likelihood
+------------------
+
+.. automodule:: statanim.inference.mle
+   :members:
+   :show-inheritance:
+   :member-order: bysource
+
+One-sample z / t test
+---------------------
+
+.. automodule:: statanim.inference.hypothesis_plot
+   :members:
+   :show-inheritance:
+   :member-order: bysource
+
+Central Limit Theorem
+---------------------
+
+.. automodule:: statanim.inference.clt_plot
+   :members:
+   :show-inheritance:
+   :member-order: bysource
+
+ROC curve and AUC
+-----------------
+
+.. automodule:: statanim.inference.roc_curve
+   :members:
+   :show-inheritance:
+   :member-order: bysource

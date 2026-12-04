@@ -1,4 +1,4 @@
-"""
+r"""
 statanim/probability/sample_space.py
 =========================================
 Production-quality 3D sample space and event visualization for Manim.
@@ -98,6 +98,7 @@ from manim import (
     ManimColor,
     DEGREES,
 )
+from statanim.core.latex import MathTex  # LaTeX-optional versions
 interpolate_color = lambda c1, c2, t: _ic(ManimColor(c1), ManimColor(c2), t)
 
 

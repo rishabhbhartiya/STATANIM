@@ -133,6 +133,7 @@ from manim import (
     ManimColor, color_to_rgb, rgba_to_color, color_to_rgba,
     rate_functions, smooth,
 )
+from statanim.core.latex import MathTex  # LaTeX-optional versions
 
 # ---------------------------------------------------------------------------
 # Colour helpers

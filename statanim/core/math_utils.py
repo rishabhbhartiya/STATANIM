@@ -834,7 +834,7 @@ def compute_vif(X: ArrayLike) -> FloatArray:
 # ─────────────────────────────────────────────────────────────────────────────
 
 @dataclass
-class CorrelationResult:
+class CorrelationStats:
     method:      str
     r:           float          # correlation coefficient
     p_value:     float
@@ -844,7 +844,7 @@ class CorrelationResult:
 
 
 def pearson_correlation(x: ArrayLike, y: ArrayLike,
-                        alpha: float = 0.05) -> CorrelationResult:
+                        alpha: float = 0.05) -> CorrelationStats:
     x, y = np.asarray(x, float), np.asarray(y, float)
     n    = len(x)
     r, p = stats.pearsonr(x, y)
@@ -852,25 +852,25 @@ def pearson_correlation(x: ArrayLike, y: ArrayLike,
     z    = math.atanh(np.clip(r, -0.9999, 0.9999))
     se   = 1.0 / math.sqrt(max(n - 3, 1))
     z_c  = stats.norm.ppf(1 - alpha / 2)
-    return CorrelationResult(
+    return CorrelationStats(
         method="pearson", r=r, p_value=p, n=n,
         ci_lower=math.tanh(z - z_c * se),
         ci_upper=math.tanh(z + z_c * se),
     )
 
 
-def spearman_correlation(x: ArrayLike, y: ArrayLike) -> CorrelationResult:
+def spearman_correlation(x: ArrayLike, y: ArrayLike) -> CorrelationStats:
     x, y = np.asarray(x, float), np.asarray(y, float)
     r, p = stats.spearmanr(x, y)
-    return CorrelationResult(method="spearman", r=float(r), p_value=float(p),
+    return CorrelationStats(method="spearman", r=float(r), p_value=float(p),
                              ci_lower=float("nan"), ci_upper=float("nan"),
                              n=len(x))
 
 
-def kendall_tau(x: ArrayLike, y: ArrayLike) -> CorrelationResult:
+def kendall_tau(x: ArrayLike, y: ArrayLike) -> CorrelationStats:
     x, y = np.asarray(x, float), np.asarray(y, float)
     tau, p = stats.kendalltau(x, y)
-    return CorrelationResult(method="kendall_tau", r=float(tau), p_value=float(p),
+    return CorrelationStats(method="kendall_tau", r=float(tau), p_value=float(p),
                              ci_lower=float("nan"), ci_upper=float("nan"),
                              n=len(x))
 
@@ -901,7 +901,7 @@ def partial_correlation(
     x:       ArrayLike,
     y:       ArrayLike,
     controls: ArrayLike,
-) -> CorrelationResult:
+) -> CorrelationStats:
     """
     Partial correlation of x and y controlling for *controls*.
     Uses residual-on-residual approach.
@@ -1024,7 +1024,8 @@ def t_test_two_sample(
     alpha:   float    = 0.05,
     tail:    Literal["two", "left", "right"] = "two",
 ) -> TestResult:
-    t, p  = stats.ttest_ind(x1, x2, equal_var=equal_var, alternative=tail)
+    alternative = {"two": "two-sided", "left": "less", "right": "greater"}[tail]
+    t, p  = stats.ttest_ind(x1, x2, equal_var=equal_var, alternative=alternative)
     x1, x2 = np.asarray(x1, float), np.asarray(x2, float)
     n1, n2  = len(x1), len(x2)
     s1, s2  = x1.std(ddof=1), x2.std(ddof=1)
@@ -1151,7 +1152,7 @@ def sample_size_for_power(
 # ─────────────────────────────────────────────────────────────────────────────
 
 @dataclass
-class ProbTreeNode:
+class TreeNodeLayout:
     label:       str
     probability: float
     cumulative:  float         # product along the path from root
@@ -1166,7 +1167,7 @@ def build_probability_tree(
     branch_labels: Optional[Sequence[Sequence[str]]] = None,
     h_spacing:    float = 2.5,
     v_spacing:    float = 1.2,
-) -> List[ProbTreeNode]:
+) -> List[TreeNodeLayout]:
     """
     Build a fully labelled probability tree.
 
@@ -1182,13 +1183,13 @@ def build_probability_tree(
 
     Returns
     -------
-    Flat list of ProbTreeNode in BFS order — use x, y for Manim positioning.
+    Flat list of TreeNodeLayout in BFS order — use x, y for Manim positioning.
     """
     n_levels = len(branch_probs)
-    nodes: List[ProbTreeNode] = []
+    nodes: List[TreeNodeLayout] = []
 
     # Root node
-    nodes.append(ProbTreeNode("root", 1.0, 1.0, 0, None, 0.0, 0.0))
+    nodes.append(TreeNodeLayout("root", 1.0, 1.0, 0, None, 0.0, 0.0))
 
     for level, probs in enumerate(branch_probs):
         # Collect parent nodes at this level
@@ -1207,7 +1208,7 @@ def build_probability_tree(
             )
             for k, (p, lbl, dy) in enumerate(zip(probs, labels, y_offsets)):
                 cum = parent.cumulative * p
-                nodes.append(ProbTreeNode(
+                nodes.append(TreeNodeLayout(
                     label=lbl, probability=float(p),
                     cumulative=cum, depth=level + 1,
                     parent_idx=nodes.index(parent),
@@ -2016,7 +2017,7 @@ __all__ = [
     "compute_ols",
     "compute_vif",
     # Correlation
-    "CorrelationResult",
+    "CorrelationStats",
     "pearson_correlation",
     "spearman_correlation",
     "kendall_tau",
@@ -2034,7 +2035,7 @@ __all__ = [
     "compute_power",
     "sample_size_for_power",
     # Probability geometry
-    "ProbTreeNode",
+    "TreeNodeLayout",
     "build_probability_tree",
     "bayes_update",
     "generate_sample_space_grid",
@@ -2079,3 +2080,17 @@ __all__ = [
     "generate_ticks",
     "format_stat_value",
 ]
+
+
+# ── deprecated names (renamed so every public class name has exactly one owner) ──
+_DEPRECATED_ALIASES = {'CorrelationResult': 'CorrelationStats', 'ProbTreeNode': 'TreeNodeLayout'}
+
+
+def __getattr__(name):
+    new = _DEPRECATED_ALIASES.get(name)
+    if new is None:
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    import warnings
+    warnings.warn(f"{__name__}.{name} was renamed to {new}; the old name will be removed in a future release.",
+                  DeprecationWarning, stacklevel=2)
+    return globals()[new]

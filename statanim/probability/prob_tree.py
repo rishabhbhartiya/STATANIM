@@ -92,6 +92,7 @@ from manim import (
     ManimColor,
     DEGREES,
 )
+from statanim.core.latex import MathTex  # LaTeX-optional versions
 interpolate_color = lambda c1, c2, t: _ic(ManimColor(c1), ManimColor(c2), t)
 
 
@@ -568,7 +569,7 @@ class _EdgeGlyph(VGroup):
                 end  =end_pt,
                 color=EDGE_COLOR,
                 stroke_width=stroke_w,
-                tip_length=cfg.arrow_tip_length,
+                height=cfg.arrow_tip_length,
             )
         else:
             edge = Line3D(

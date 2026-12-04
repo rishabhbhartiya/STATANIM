@@ -23,7 +23,7 @@ Architecture
 ------------
   Layer A  Pure-math helpers         — plane_predict, plane_grid, ci_surface,
                                        pi_surface, plane_normal, rotation_angles
-  Layer B  Geometry dataclasses      — PlaneGeometry, SurfaceColorMap
+  Layer B  Geometry dataclasses      — RegressionPlaneGeometry, SurfaceColorMap
   Layer C  Manim mobjects            — RegressionPlane3D, ScatterCloud3D,
                                        PlaneResiduals3D, CIShell3D, PIShell3D,
                                        ProjectionArrow3D, CoefficientSlider3D
@@ -138,6 +138,7 @@ try:
         # Camera
         GrowFromCenter,
     )
+    from statanim.core.latex import MathTex  # LaTeX-optional versions
     interpolate_color = lambda c1, c2, t: _ic(ManimColor(c1), ManimColor(c2), t)
     _MANIM_AVAILABLE = True
 except ImportError:
@@ -478,7 +479,7 @@ class SurfaceColouring(Enum):
 
 
 @dataclass
-class PlaneGeometry:
+class RegressionPlaneGeometry:
     """
     Physical dimensions and sampling parameters for a 3-D regression plane.
 
@@ -540,10 +541,10 @@ class PlaneGeometry:
 
 
 #: Sensible defaults for a standard scene
-DEFAULT_GEOMETRY = PlaneGeometry()
+DEFAULT_GEOMETRY = RegressionPlaneGeometry()
 
 #: Smaller geometry preset for inset / thumbnail panels
-COMPACT_GEOMETRY = PlaneGeometry(
+COMPACT_GEOMETRY = RegressionPlaneGeometry(
     x1_length=4.0, x2_length=4.0, z_length=3.5,
     resolution=22, ci_resolution=14,
     dot_radius=0.045,
@@ -551,7 +552,7 @@ COMPACT_GEOMETRY = PlaneGeometry(
 )
 
 #: High-resolution preset for close-up detail scenes
-HIRES_GEOMETRY = PlaneGeometry(
+HIRES_GEOMETRY = RegressionPlaneGeometry(
     x1_length=7.0, x2_length=7.0, z_length=6.0,
     resolution=45, ci_resolution=30,
     dot_radius=0.065,
@@ -583,7 +584,7 @@ class RegressionPlane3D(VGroup if _MANIM_AVAILABLE else object):  # type: ignore
         (intercept + 2 slopes).
     x1_range, x2_range : (float, float)
         Data ranges for each predictor (used to set the surface extent).
-    geometry : PlaneGeometry
+    geometry : RegressionPlaneGeometry
     colouring : SurfaceColouring or str
     plane_color : ManimColor, optional
         Override the base colour (used for ``FLAT`` or as the gradient anchor).
@@ -615,7 +616,7 @@ class RegressionPlane3D(VGroup if _MANIM_AVAILABLE else object):  # type: ignore
         result:           "RegressionResult",
         x1_range:         Tuple[float, float],
         x2_range:         Tuple[float, float],
-        geometry:         PlaneGeometry       = DEFAULT_GEOMETRY,
+        geometry:         RegressionPlaneGeometry       = DEFAULT_GEOMETRY,
         colouring:        Union[SurfaceColouring, str] = SurfaceColouring.FITTED,
         plane_color                            = None,
         opacity:          float                = None,
@@ -1015,7 +1016,7 @@ class ScatterCloud3D(VGroup if _MANIM_AVAILABLE else object):  # type: ignore
         result:              "RegressionResult",
         colouring:           str = "residual",
         dot_radius:          float = None,
-        geometry:            PlaneGeometry = DEFAULT_GEOMETRY,
+        geometry:            RegressionPlaneGeometry = DEFAULT_GEOMETRY,
         axes:                Optional["ThreeDAxes"] = None,
         highlight_indices:   Optional[List[int]] = None,
         **kwargs,
@@ -1208,7 +1209,7 @@ class PlaneResiduals3D(VGroup if _MANIM_AVAILABLE else object):  # type: ignore
     ----------
     x1, x2 : array-like (n,)
     result : RegressionResult
-    geometry : PlaneGeometry
+    geometry : RegressionPlaneGeometry
     axes : ThreeDAxes, optional
     pos_color, neg_color : ManimColor, optional
     max_stroke_width : float
@@ -1237,7 +1238,7 @@ class PlaneResiduals3D(VGroup if _MANIM_AVAILABLE else object):  # type: ignore
         x1:                   np.ndarray,
         x2:                   np.ndarray,
         result:               "RegressionResult",
-        geometry:             PlaneGeometry = DEFAULT_GEOMETRY,
+        geometry:             RegressionPlaneGeometry = DEFAULT_GEOMETRY,
         axes:                 Optional["ThreeDAxes"] = None,
         pos_color             = None,
         neg_color             = None,
@@ -1419,7 +1420,7 @@ class CIShell3D(VGroup if _MANIM_AVAILABLE else object):  # type: ignore
     ----------
     result : RegressionResult (k=2)
     x1_range, x2_range : (float, float)
-    geometry : PlaneGeometry
+    geometry : RegressionPlaneGeometry
     axes : ThreeDAxes, optional
     level : float
         Confidence level.  Default 0.95.
@@ -1443,7 +1444,7 @@ class CIShell3D(VGroup if _MANIM_AVAILABLE else object):  # type: ignore
         result:       "RegressionResult",
         x1_range:     Tuple[float, float],
         x2_range:     Tuple[float, float],
-        geometry:     PlaneGeometry = DEFAULT_GEOMETRY,
+        geometry:     RegressionPlaneGeometry = DEFAULT_GEOMETRY,
         axes:         Optional["ThreeDAxes"] = None,
         level:        float = 0.95,
         color                    = None,
@@ -1595,7 +1596,7 @@ class PIShell3D(CIShell3D if _MANIM_AVAILABLE else object):  # type: ignore
         result:   "RegressionResult",
         x1_range: Tuple[float, float],
         x2_range: Tuple[float, float],
-        geometry: PlaneGeometry = DEFAULT_GEOMETRY,
+        geometry: RegressionPlaneGeometry = DEFAULT_GEOMETRY,
         axes:     Optional["ThreeDAxes"] = None,
         level:    float = 0.95,
         color             = None,
@@ -1810,7 +1811,7 @@ def build_plane_scene(
     x1_name:       str  = "x_1",
     x2_name:       str  = "x_2",
     y_name:        str  = "y",
-    geometry:      PlaneGeometry = DEFAULT_GEOMETRY,
+    geometry:      RegressionPlaneGeometry = DEFAULT_GEOMETRY,
     colouring:     Union[SurfaceColouring, str] = SurfaceColouring.FITTED,
     show_ci:       bool = True,
     show_residuals: bool = True,
@@ -1843,7 +1844,7 @@ def build_plane_scene(
         Original data arrays.
     x1_name, x2_name, y_name : str
         Variable names for axis labels.
-    geometry : PlaneGeometry
+    geometry : RegressionPlaneGeometry
     colouring : SurfaceColouring
         Plane colouring strategy.
     show_ci : bool
@@ -2260,7 +2261,7 @@ __all__ = [
 
     # Layer B — config dataclasses
     "SurfaceColouring",
-    "PlaneGeometry",
+    "RegressionPlaneGeometry",
     "DEFAULT_GEOMETRY",
     "COMPACT_GEOMETRY",
     "HIRES_GEOMETRY",
@@ -2285,3 +2286,17 @@ __all__ = [
     # Re-export
     "ols_fit",
 ]
+
+
+# ── deprecated names (renamed so every public class name has exactly one owner) ──
+_DEPRECATED_ALIASES = {'PlaneGeometry': 'RegressionPlaneGeometry'}
+
+
+def __getattr__(name):
+    new = _DEPRECATED_ALIASES.get(name)
+    if new is None:
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    import warnings
+    warnings.warn(f"{__name__}.{name} was renamed to {new}; the old name will be removed in a future release.",
+                  DeprecationWarning, stacklevel=2)
+    return globals()[new]

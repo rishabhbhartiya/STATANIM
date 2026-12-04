@@ -79,6 +79,7 @@ from manim import (
     rotation_matrix, smooth, there_and_back,
     ValueTracker, always_redraw,
 )
+from statanim.core.latex import MathTex  # LaTeX-optional versions
 interpolate_color = lambda c1, c2, t: _ic(ManimColor(c1), ManimColor(c2), t)
 
 from ..core.base import (
@@ -409,7 +410,7 @@ class PlaneAxes(VGroup):
             arrow = Arrow3D(start=start, end=end,
                             color=color,
                             thickness=ax_cfg.width * 0.007,
-                            tip_length=ax_cfg.tip_length)
+                            height=ax_cfg.tip_length)
             self.add(arrow)
         else:
             line = Line3D(start=start, end=end,
@@ -691,7 +692,7 @@ class PlaneDrawingLayer(VGroup):
         p2  = self._c2p(*tip)
         arr = Arrow3D(p1, p2, color=c,
                       thickness=width * 0.006,
-                      tip_length=tip_size)
+                      height=tip_size)
         self._objects[key] = arr
         self.add(arr)
         return arr

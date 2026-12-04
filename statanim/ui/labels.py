@@ -21,7 +21,7 @@ Shared utilities
         Smart formatter: scientific notation for |v| < 0.001 or > 9999,
         percentage for fmt="%", otherwise configurable decimal places.
 
-LabelConfig  (dataclass)
+LabelCardConfig  (dataclass)
     Centralised visual parameters shared across all label objects.
 
 StatLabel3D  (VGroup)
@@ -56,7 +56,7 @@ DataCallout3D  (VGroup)
     Background panel + triangular pointer aimed at the data point.
     Shows (x, y, z) coordinate values and optional rank string.
 
-Ticker3D  (VGroup)
+CountingLabel3D  (VGroup)
     Animated DecimalNumber that counts from start → target with easing.
     Prefix/suffix text.  ``animate_count(target)`` returns an animation.
 
@@ -102,6 +102,7 @@ from manim import (
     DEGREES,
     rate_functions,
 )
+from statanim.core.latex import DecimalNumber, MathTex  # LaTeX-optional versions
 interpolate_color = lambda c1, c2, t: _ic(ManimColor(c1), ManimColor(c2), t)
 
 
@@ -255,11 +256,11 @@ def _stat_color(stat_type: str) -> ManimColor:
 
 
 # ---------------------------------------------------------------------------
-# LabelConfig
+# LabelCardConfig
 # ---------------------------------------------------------------------------
 
 @dataclass
-class LabelConfig:
+class LabelCardConfig:
     """Centralised visual parameters shared across all label objects.
 
     Card geometry
@@ -324,9 +325,9 @@ class LabelConfig:
     Ticker
     ------
     ticker_font_size : int
-        Font size for Ticker3D numbers.
+        Font size for CountingLabel3D numbers.
     ticker_decimals : int
-        Decimal places displayed by Ticker3D.
+        Decimal places displayed by CountingLabel3D.
 
     Ring
     ----
@@ -396,10 +397,10 @@ class _CardPrism(VGroup):
         height: float,
         depth:  float,
         color:  ManimColor = PANEL_BG_COLOR,
-        cfg:    LabelConfig | None = None,
+        cfg:    LabelCardConfig | None = None,
     ):
         super().__init__()
-        cfg = cfg or LabelConfig()
+        cfg = cfg or LabelCardConfig()
         h   = max(height, 0.005)
 
         top_color   = color
@@ -478,7 +479,7 @@ class StatLabel3D(VGroup):
     anchor_point : np.ndarray | None
         If set, a thin Line3D connector stem extends from the card to
         this world position.
-    config : LabelConfig | None
+    config : LabelCardConfig | None
     """
 
     def __init__(
@@ -496,10 +497,10 @@ class StatLabel3D(VGroup):
         anchor_point: np.ndarray | None = None,
         decimals:     int          = 3,
         fmt:          str          = "f",
-        config:       LabelConfig | None = None,
+        config:       LabelCardConfig | None = None,
     ):
         super().__init__()
-        self.cfg = cfg = config or LabelConfig()
+        self.cfg = cfg = config or LabelCardConfig()
 
         # ---- color from stat type ----
         color = _stat_color(stat_type) if stat_type else LABEL_TEXT_COLOR
@@ -765,7 +766,7 @@ class AnnotationArrow3D(VGroup):
         ``"none"``   – plain line, no tip
     color : ManimColor
     label_font_size : int
-    config : LabelConfig | None
+    config : LabelCardConfig | None
     """
 
     def __init__(
@@ -777,10 +778,10 @@ class AnnotationArrow3D(VGroup):
         tip_style:      str  = "filled",
         color:          ManimColor = LABEL_TEXT_COLOR,
         label_font_size: int = 22,
-        config:         LabelConfig | None = None,
+        config:         LabelCardConfig | None = None,
     ):
         super().__init__()
-        cfg = config or LabelConfig()
+        cfg = config or LabelCardConfig()
         self._source = source
         self._target = target
         self._color  = color
@@ -792,7 +793,7 @@ class AnnotationArrow3D(VGroup):
                 end  =target,
                 color=color,
                 stroke_width=cfg.stem_stroke_width * 1.5,
-                tip_length=cfg.arrow_tip_length,
+                height=cfg.arrow_tip_length,
             )
             arrow.set_opacity(0.88)
             self.add(arrow)
@@ -887,17 +888,17 @@ class FormulaPanel3D(VGroup):
         World position of the panel centre (top-face level).
     title : str
         Optional title displayed at the top of the panel.
-    config : LabelConfig | None
+    config : LabelCardConfig | None
     """
 
     def __init__(
         self,
         pos:    np.ndarray,
         title:  str = "",
-        config: LabelConfig | None = None,
+        config: LabelCardConfig | None = None,
     ):
         super().__init__()
-        self.cfg    = config or LabelConfig()
+        self.cfg    = config or LabelCardConfig()
         self._pos   = pos
         self._title = title
         self._lines: list[VGroup] = []
@@ -1048,7 +1049,7 @@ class LegendPanel3D(VGroup):
         Number of columns.  Entries wrap left to right.
     title : str
         Optional title above the legend.
-    config : LabelConfig | None
+    config : LabelCardConfig | None
     """
 
     def __init__(
@@ -1058,10 +1059,10 @@ class LegendPanel3D(VGroup):
         glyph_style: str  = "sphere",
         n_cols:      int  = 1,
         title:       str  = "",
-        config:      LabelConfig | None = None,
+        config:      LabelCardConfig | None = None,
     ):
         super().__init__()
-        self.cfg  = cfg = config or LabelConfig()
+        self.cfg  = cfg = config or LabelCardConfig()
         self._entries = entries
 
         px, py, pz = float(pos[0]), float(pos[1]), float(pos[2])
@@ -1164,7 +1165,7 @@ class LegendPanel3D(VGroup):
         pos:         np.ndarray,
         glyph_style: str  = "sphere",
         title:       str  = "",
-        config:      LabelConfig | None = None,
+        config:      LabelCardConfig | None = None,
     ) -> "LegendPanel3D":
         """Build from parallel color and label lists."""
         entries = list(zip(colors, labels))
@@ -1194,7 +1195,7 @@ class DataCallout3D(VGroup):
         Explicit position for the bubble center.  Auto-placed above the
         data point if None.
     color : ManimColor
-    config : LabelConfig | None
+    config : LabelCardConfig | None
     """
 
     def __init__(
@@ -1205,10 +1206,10 @@ class DataCallout3D(VGroup):
         bubble_pos:  np.ndarray | None = None,
         color:       ManimColor = LABEL_TEXT_COLOR,
         decimals:    int = 3,
-        config:      LabelConfig | None = None,
+        config:      LabelCardConfig | None = None,
     ):
         super().__init__()
-        cfg = config or LabelConfig()
+        cfg = config or LabelCardConfig()
         self._color = color
 
         # Auto-place bubble above the data point
@@ -1278,10 +1279,10 @@ class DataCallout3D(VGroup):
 
 
 # ---------------------------------------------------------------------------
-# Ticker3D
+# CountingLabel3D
 # ---------------------------------------------------------------------------
 
-class Ticker3D(VGroup):
+class CountingLabel3D(VGroup):
     """Animated DecimalNumber that counts to a target value with easing.
 
     Parameters
@@ -1295,7 +1296,7 @@ class Ticker3D(VGroup):
     suffix : str
         Text appended, e.g. ``"%"``.
     color : ManimColor
-    config : LabelConfig | None
+    config : LabelCardConfig | None
     """
 
     def __init__(
@@ -1305,10 +1306,10 @@ class Ticker3D(VGroup):
         prefix:        str = "",
         suffix:        str = "",
         color:         ManimColor = LABEL_TEXT_COLOR,
-        config:        LabelConfig | None = None,
+        config:        LabelCardConfig | None = None,
     ):
         super().__init__()
-        cfg   = config or LabelConfig()
+        cfg   = config or LabelCardConfig()
         self._pos   = pos
         self._color = color
         self._cfg   = cfg
@@ -1426,7 +1427,7 @@ class AxisLabel3D(VGroup):
     color : ManimColor
     font_size : int
     title_font_size : int
-    config : LabelConfig | None
+    config : LabelCardConfig | None
     """
 
     def __init__(
@@ -1443,10 +1444,10 @@ class AxisLabel3D(VGroup):
         font_size:      int   = 18,
         title_font_size: int  = 22,
         rotate_labels:  float = 0.0,
-        config:         LabelConfig | None = None,
+        config:         LabelCardConfig | None = None,
     ):
         super().__init__()
-        cfg = config or LabelConfig()
+        cfg = config or LabelCardConfig()
 
         self._ticks: list[Line3D] = []
         self._tick_labels: list[Text | MathTex] = []
@@ -1543,7 +1544,7 @@ class TooltipBadge3D(VGroup):
         World position of the tooltip.
     color : ManimColor
         Accent color for keys.
-    config : LabelConfig | None
+    config : LabelCardConfig | None
     """
 
     def __init__(
@@ -1552,10 +1553,10 @@ class TooltipBadge3D(VGroup):
         pos:     np.ndarray,
         color:   ManimColor = LABEL_TEXT_COLOR,
         decimals: int = 3,
-        config:  LabelConfig | None = None,
+        config:  LabelCardConfig | None = None,
     ):
         super().__init__()
-        cfg   = config or LabelConfig()
+        cfg   = config or LabelCardConfig()
         self._visible = False
         self.set_opacity(0)   # start hidden
 
@@ -1619,7 +1620,7 @@ class StatSummaryBox3D(VGroup):
         World position of the panel centre.
     color : ManimColor
         Accent color for the IQR band.
-    config : LabelConfig | None
+    config : LabelCardConfig | None
     """
 
     def __init__(
@@ -1627,10 +1628,10 @@ class StatSummaryBox3D(VGroup):
         data:   Sequence[float] | np.ndarray,
         pos:    np.ndarray,
         color:  ManimColor = STAT_IQR_COLOR,
-        config: LabelConfig | None = None,
+        config: LabelCardConfig | None = None,
     ):
         super().__init__()
-        cfg  = config or LabelConfig()
+        cfg  = config or LabelCardConfig()
         arr  = np.asarray(data, dtype=float)
 
         stats = {
@@ -1754,7 +1755,7 @@ class HighlightRing3D(VGroup):
     y_offset : float
         How high above ``center`` the ring floats.
     color : ManimColor
-    config : LabelConfig | None
+    config : LabelCardConfig | None
     """
 
     def __init__(
@@ -1763,10 +1764,10 @@ class HighlightRing3D(VGroup):
         radius:    float = 0.25,
         y_offset:  float = 0.08,
         color:     ManimColor = YELLOW,
-        config:    LabelConfig | None = None,
+        config:    LabelCardConfig | None = None,
     ):
         super().__init__()
-        cfg = config or LabelConfig()
+        cfg = config or LabelCardConfig()
         self._center  = center
         self._radius  = radius
         self._y_off   = y_offset
@@ -1781,7 +1782,7 @@ class HighlightRing3D(VGroup):
         r:    float,
         y_off: float,
         color: ManimColor,
-        cfg:  LabelConfig,
+        cfg:  LabelCardConfig,
     ) -> ParametricFunction:
         cx, cy, cz = self._center
         ring = ParametricFunction(
@@ -1843,3 +1844,17 @@ class HighlightRing3D(VGroup):
         self.remove(self._ring)
         self._ring = new_ring
         self.add(self._ring)
+
+
+# ── deprecated names (renamed so every public class name has exactly one owner) ──
+_DEPRECATED_ALIASES = {'Ticker3D': 'CountingLabel3D', 'LabelConfig': 'LabelCardConfig'}
+
+
+def __getattr__(name):
+    new = _DEPRECATED_ALIASES.get(name)
+    if new is None:
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    import warnings
+    warnings.warn(f"{__name__}.{name} was renamed to {new}; the old name will be removed in a future release.",
+                  DeprecationWarning, stacklevel=2)
+    return globals()[new]

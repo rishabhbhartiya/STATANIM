@@ -66,6 +66,7 @@ from manim import (
     # Typing
     ManimColor,
 )
+from statanim.core.latex import MathTex  # LaTeX-optional versions
 interpolate_color = lambda c1, c2, t: _ic(ManimColor(c1), ManimColor(c2), t)
 from manim.utils.color import ManimColor, color_to_rgb
 from typing import Literal, Optional

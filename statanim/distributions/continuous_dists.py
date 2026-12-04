@@ -57,6 +57,7 @@ from manim import (
     interpolate_color as _ic, smooth, there_and_back,
     ValueTracker, always_redraw,
 )
+from statanim.core.latex import MathTex  # LaTeX-optional versions
 interpolate_color = lambda c1, c2, t: _ic(ManimColor(c1), ManimColor(c2), t)
 
 from ..core.base import (
@@ -81,7 +82,7 @@ from .base_dist import (
     MomentMarkerStyle,
     StatsAnnotationConfig,
     DistributionCurveConfig,
-    BarConfig,
+    DistBarConfig,
     PercentileProbe3D,
     ProbeConfig,
     FillRegionSystem,
@@ -142,7 +143,7 @@ def _annotation_arrow(
     scene_pt  = axes.c2p(x_data, y_data)
     label_pt  = scene_pt + offset
     arrow     = Arrow3D(label_pt, scene_pt, color=color,
-                        thickness=0.008, tip_length=0.12)
+                        thickness=0.008, height=0.12)
     mob_cls   = MathTex if is_math else Text
     lbl       = mob_cls(label, font_size=font_size, color=color)
     lbl.move_to(label_pt + UP * 0.2)

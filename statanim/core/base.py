@@ -68,6 +68,7 @@ from manim import (
     config,
     rate_functions,
 )
+from statanim.core.latex import MathTex, Tex  # LaTeX-optional versions
 interpolate_color = lambda c1, c2, t: _ic(ManimColor(c1), ManimColor(c2), t)
 
 
@@ -193,6 +194,14 @@ class StatsColorPalette:
         return self.distribution_palette[index % len(self.distribution_palette)]
 
 
+class _classproperty:
+    def __init__(self, fget):
+        self.fget = fget
+
+    def __get__(self, obj, owner=None):
+        return self.fget(owner if owner is not None else type(obj))
+
+
 class StatsTheme:
     """
     Global theme registry.  Use ``StatsTheme.set(ThemeMode.NEON)`` at the
@@ -316,15 +325,13 @@ class StatsTheme:
         for cb in cls._change_callbacks:
             cb(None)
 
-    @classmethod
-    @property
+    @_classproperty
     def current(cls) -> StatsColorPalette:
         if cls._custom_palette is not None:
             return cls._custom_palette
         return cls._palettes[cls._current_mode]
 
-    @classmethod
-    @property
+    @_classproperty
     def mode(cls) -> ThemeMode:
         return cls._current_mode
 

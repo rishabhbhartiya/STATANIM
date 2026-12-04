@@ -71,4 +71,5 @@ animations, and statistical UI components.
    getting_started
    architecture/index
    api/index
+   api_conventions
    examples

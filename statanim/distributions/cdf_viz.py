@@ -62,6 +62,7 @@ from manim import (
     interpolate_color as _ic, smooth, there_and_back,
     ValueTracker, rate_functions,
 )
+from statanim.core.latex import DecimalNumber, MathTex  # LaTeX-optional versions
 interpolate_color = lambda c1, c2, t: _ic(ManimColor(c1), ManimColor(c2), t)
 
 from ..core.base import (
@@ -77,6 +78,7 @@ from ..core.math_utils import (
     format_stat_value, FloatArray,
 )
 from ..axes.axes3d import StatsAxes3D, AxisID, GridStyle
+from statanim.core.compat import renamed_kwargs
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -162,7 +164,7 @@ class ReadoutConfig:
 
 
 @dataclass
-class ComparisonConfig:
+class CDFComparisonConfig:
     """Style for multi-CDF overlay and KS statistic."""
     colors:            Optional[List[str]] = None  # per-CDF colours
     show_ks_stat:      bool               = True
@@ -331,20 +333,21 @@ class StepFunction3D(VGroup):
     CDF definition: F(k) = P(X ≤ k).
     """
 
+    @renamed_kwargs(x_lo="x_min", x_hi="x_max")
     def __init__(
         self,
         axes:     StatsAxes3D,
         result:   DistributionResult,
         cfg:      StepConfig,
         theme:    StatsColorPalette,
-        x_lo:     Optional[float] = None,
-        x_hi:     Optional[float] = None,
+        x_min:     Optional[float] = None,
+        x_max:     Optional[float] = None,
     ) -> None:
         super().__init__()
         self._axes  = axes
         self._theme = theme
         self._cfg   = cfg
-        self._build(result, x_lo, x_hi)
+        self._build(result, x_min, x_max)
 
     def _build(
         self,
@@ -418,7 +421,7 @@ class StepFunction3D(VGroup):
                 elif cfg.jump_style == StepJumpStyle.ARROW:
                     jump = Arrow3D(p_jump_bot, p_jump_top, color=jc,
                                    thickness=cfg.jump_width * 0.004,
-                                   tip_length=0.10)
+                                   height=0.10)
                 elif cfg.jump_style == StepJumpStyle.SOLID:
                     jump = Line3D(p_jump_bot, p_jump_top, color=jc,
                                   thickness=cfg.jump_width * 0.005)
@@ -825,7 +828,7 @@ class CDFComparisonLayer(VGroup):
         self,
         axes:    StatsAxes3D,
         pairs:   List[CDFPair],
-        cfg:     ComparisonConfig,
+        cfg:     CDFComparisonConfig,
         theme:   StatsColorPalette,
     ) -> None:
         super().__init__()
@@ -912,14 +915,14 @@ class CDFComparisonLayer(VGroup):
             axes.c2p(x_D, max(fa_D, fb_D)),
             color=ac,
             thickness=0.014,
-            tip_length=0.12,
+            height=0.12,
         )
         self.add(arr)
         # Second arrowhead (reverse direction)
         arr2 = Arrow3D(
             axes.c2p(x_D, max(fa_D, fb_D)),
             axes.c2p(x_D, min(fa_D, fb_D)),
-            color=ac, thickness=0.014, tip_length=0.12)
+            color=ac, thickness=0.014, height=0.12)
         self.add(arr2)
 
         # KS label
@@ -1518,13 +1521,13 @@ class CDFViz3D(StatsObject3D):
     def add_comparison(
         self,
         pairs:  List[CDFPair],
-        cfg:    Optional[ComparisonConfig] = None,
+        cfg:    Optional[CDFComparisonConfig] = None,
     ) -> CDFComparisonLayer:
         """Add a multi-CDF comparison layer."""
         if self.comparison is not None:
             self.remove(self.comparison)
         self.comparison = CDFComparisonLayer(
-            self._axes, pairs, cfg or ComparisonConfig(), self._palette)
+            self._axes, pairs, cfg or CDFComparisonConfig(), self._palette)
         self.add(self.comparison)
         return self.comparison
 
@@ -1754,7 +1757,7 @@ __all__ = [
     "CDFCurveConfig",
     "StepConfig",
     "ReadoutConfig",
-    "ComparisonConfig",
+    "CDFComparisonConfig",
     "QuantileFnConfig",
     "ECDFConfig",
     "PLevelConfig",
@@ -1772,3 +1775,17 @@ __all__ = [
     # Master class
     "CDFViz3D",
 ]
+
+
+# ── deprecated names (renamed so every public class name has exactly one owner) ──
+_DEPRECATED_ALIASES = {'ComparisonConfig': 'CDFComparisonConfig'}
+
+
+def __getattr__(name):
+    new = _DEPRECATED_ALIASES.get(name)
+    if new is None:
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    import warnings
+    warnings.warn(f"{__name__}.{name} was renamed to {new}; the old name will be removed in a future release.",
+                  DeprecationWarning, stacklevel=2)
+    return globals()[new]

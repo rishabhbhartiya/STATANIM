@@ -12,13 +12,13 @@ StatsAxes3D
     ├── AxisSpine3D          — individual X / Y / Z spine with tip
     ├── TickSystem3D         — major + minor ticks on one axis
     ├── TickLabelSystem3D    — numeric / custom labels for one axis
-    ├── GridPlane3D          — one face of the grid box (XY / YZ / XZ)
+    ├── AxesGridPlane3D          — one face of the grid box (XY / YZ / XZ)
     ├── GridSystem3D         — all active grid planes together
     ├── OriginDecoration3D   — dot, crosshair, zero-plane highlight
     ├── BoundingBox3D        — optional wireframe cube around axes
     ├── ReferenceLineSystem  — h-lines, v-lines, planes, brackets
     ├── AnnotationSystem3D   — point annotations, region highlights
-    └── AxisLabel3D          — per-axis MathTex / Text title
+    └── AxisTitle3D          — per-axis MathTex / Text title
 
 Coordinate systems
 ------------------
@@ -76,6 +76,7 @@ from manim import (
     ThreeDAxes, NumberPlane,
     always_redraw, ValueTracker,
 )
+from statanim.core.latex import DecimalNumber, Integer, MathTex, Tex  # LaTeX-optional versions
 interpolate_color = lambda c1, c2, t: _ic(ManimColor(c1), ManimColor(c2), t)
 
 from ..core.base import (
@@ -91,6 +92,7 @@ from ..core.math_utils import (
     auto_range, generate_ticks, nice_number, format_stat_value,
     FloatArray,
 )
+from statanim.core.compat import renamed_kwargs
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -368,8 +370,8 @@ class AxisSpine3D(VGroup):
                 end=end,
                 color=color,
                 thickness=cfg.spine_width * 0.008,   # Arrow3D uses radius
-                tip_length=cfg.tip_length,
-                tip_base_radius=cfg.tip_width * 0.6,
+                height=cfg.tip_length,            # Arrow3D cone height
+                base_radius=cfg.tip_width * 0.6,  # Arrow3D cone base radius
             )
             self.add(arrow)
             self._body = arrow
@@ -566,7 +568,7 @@ class TickLabelSystem3D(VGroup):
 # 5.  AXIS LABEL (TITLE)
 # ─────────────────────────────────────────────────────────────────────────────
 
-class AxisLabel3D(VGroup):
+class AxisTitle3D(VGroup):
     """
     Axis title label with MathTex / Text support and camera-facing rotation.
     Positioned beyond the last tick label, offset along the perpendicular.
@@ -612,7 +614,7 @@ class AxisLabel3D(VGroup):
 # 6.  GRID PLANE
 # ─────────────────────────────────────────────────────────────────────────────
 
-class GridPlane3D(VGroup):
+class AxesGridPlane3D(VGroup):
     """
     One face of the 3-D grid box.
 
@@ -784,7 +786,7 @@ class GridPlane3D(VGroup):
 
 class GridSystem3D(VGroup):
     """
-    Aggregates all active ``GridPlane3D`` objects.
+    Aggregates all active ``AxesGridPlane3D`` objects.
     """
 
     def __init__(
@@ -798,19 +800,19 @@ class GridSystem3D(VGroup):
         xc, yc, zc = axes_cfg.x, axes_cfg.y, axes_cfg.z
 
         if gc.show_xy_plane:
-            plane = GridPlane3D(AxisID.X, AxisID.Y, xc, yc, gc,
+            plane = AxesGridPlane3D(AxisID.X, AxisID.Y, xc, yc, gc,
                                 theme, c2p_fn, fixed_val=0.0)
             self.add(plane)
 
         if gc.show_xz_plane:
             lo_y = axes_cfg.y.range[0]
-            plane = GridPlane3D(AxisID.X, AxisID.Z, xc, zc, gc,
+            plane = AxesGridPlane3D(AxisID.X, AxisID.Z, xc, zc, gc,
                                 theme, c2p_fn, fixed_val=lo_y)
             self.add(plane)
 
         if gc.show_yz_plane:
             lo_x = axes_cfg.x.range[0]
-            plane = GridPlane3D(AxisID.Y, AxisID.Z, yc, zc, gc,
+            plane = AxesGridPlane3D(AxisID.Y, AxisID.Z, yc, zc, gc,
                                 theme, c2p_fn, fixed_val=lo_x)
             self.add(plane)
 
@@ -1007,11 +1009,12 @@ class ReferenceLineSystem(VGroup):
             cfg_old = self._lines[key]
             self.remove_line(key)
 
+    @renamed_kwargs(lo="start", hi="end")
     def add_span(
         self,
         key:         str,
-        lo:          float,
-        hi:          float,
+        start:          float,
+        end:          float,
         axis:        AxisID,
         color:       Optional[str]  = None,
         opacity:     float          = 0.18,
@@ -1019,7 +1022,7 @@ class ReferenceLineSystem(VGroup):
         label_font_size: float      = 20,
     ) -> VGroup:
         """
-        Shade a region between *lo* and *hi* along *axis*.
+        Shade a region between *start* and *end* along *axis*.
         Returns the shaded VGroup.
         """
         c   = color or self._theme.accent
@@ -1028,13 +1031,13 @@ class ReferenceLineSystem(VGroup):
 
         if axis == AxisID.X:
             corners = [
-                self._c2p(lo, ylo, 0), self._c2p(hi, ylo, 0),
-                self._c2p(hi, yhi, 0), self._c2p(lo, yhi, 0),
+                self._c2p(start, ylo, 0), self._c2p(end, ylo, 0),
+                self._c2p(end, yhi, 0), self._c2p(start, yhi, 0),
             ]
         else:  # Y axis span
             corners = [
-                self._c2p(xlo, lo, 0), self._c2p(xhi, lo, 0),
-                self._c2p(xhi, hi, 0), self._c2p(xlo, hi, 0),
+                self._c2p(xlo, start, 0), self._c2p(xhi, start, 0),
+                self._c2p(xhi, end, 0), self._c2p(xlo, end, 0),
             ]
 
         poly = Polygon(*corners)
@@ -1044,7 +1047,7 @@ class ReferenceLineSystem(VGroup):
         grp = VGroup(poly)
 
         if label:
-            mid_x = (lo + hi) / 2
+            mid_x = (start + end) / 2
             mid_y = (ylo + yhi) / 2
             if axis == AxisID.X:
                 lbl_pt = self._c2p(mid_x, yhi, 0) + UP * 0.2
@@ -1058,11 +1061,12 @@ class ReferenceLineSystem(VGroup):
         self.add(grp)
         return grp
 
+    @renamed_kwargs(lo="start", hi="end")
     def add_bracket(
         self,
         key:        str,
-        lo:         float,
-        hi:         float,
+        start:         float,
+        end:         float,
         axis:       AxisID,
         color:      Optional[str]  = None,
         offset:     float          = 0.4,
@@ -1070,7 +1074,7 @@ class ReferenceLineSystem(VGroup):
         label_font_size: float     = 22,
     ) -> VGroup:
         """
-        Draw a bracket indicating a span [lo, hi] along *axis*,
+        Draw a bracket indicating a span [start, end] along *axis*,
         offset from the axis by *offset* scene units.
         Useful for annotating IQR, CI, critical regions.
         """
@@ -1078,9 +1082,9 @@ class ReferenceLineSystem(VGroup):
         yval  = self._axes.y.range[0] - offset    # below x-axis
 
         if axis == AxisID.X:
-            p_lo  = self._c2p(lo, yval, 0)
-            p_hi  = self._c2p(hi, yval, 0)
-            mid   = self._c2p((lo + hi) / 2, yval, 0)
+            p_lo  = self._c2p(start, yval, 0)
+            p_hi  = self._c2p(end, yval, 0)
+            mid   = self._c2p((start + end) / 2, yval, 0)
             # Bracket shape: p_lo─────p_hi  with tiny serifs
             bar   = Line3D(p_lo, p_hi, color=c, thickness=0.01)
             s_lo  = Line3D(p_lo, p_lo + UP * 0.15, color=c, thickness=0.008)
@@ -1088,9 +1092,9 @@ class ReferenceLineSystem(VGroup):
             grp   = VGroup(bar, s_lo, s_hi)
         else:
             # Vertical bracket
-            p_lo  = self._c2p(self._axes.x.range[0] - offset, lo, 0)
-            p_hi  = self._c2p(self._axes.x.range[0] - offset, hi, 0)
-            mid   = self._c2p(self._axes.x.range[0] - offset, (lo + hi)/2, 0)
+            p_lo  = self._c2p(self._axes.x.range[0] - offset, start, 0)
+            p_hi  = self._c2p(self._axes.x.range[0] - offset, end, 0)
+            mid   = self._c2p(self._axes.x.range[0] - offset, (start + end)/2, 0)
             bar   = Line3D(p_lo, p_hi, color=c, thickness=0.01)
             s_lo  = Line3D(p_lo, p_lo + RIGHT * 0.15, color=c, thickness=0.008)
             s_hi  = Line3D(p_hi, p_hi + RIGHT * 0.15, color=c, thickness=0.008)
@@ -1329,7 +1333,7 @@ class StatsAxes3D(StatsObject3D):
 
         axes.add_h_line("mean", value=0.0, label=r"\\mu", color=BLUE)
         axes.add_v_line("alpha", value=1.96, label=r"z_{\\alpha/2}")
-        axes.add_span("ci", lo=-1.96, hi=1.96, axis=AxisID.X)
+        axes.add_span("ci", start=-1.96, end=1.96, axis=AxisID.X)
 
     Annotating points
     -----------------
@@ -1445,7 +1449,7 @@ class StatsAxes3D(StatsObject3D):
             (AxisID.Z, cfg.z, ez),
         ]:
             if axis_cfg.visible and axis_cfg.label:
-                al = AxisLabel3D(axis_id, axis_cfg, theme, spine_end)
+                al = AxisTitle3D(axis_id, axis_cfg, theme, spine_end)
                 axis_titles.add(al)
         self.add(axis_titles)
 
@@ -1575,18 +1579,19 @@ class StatsAxes3D(StatsObject3D):
         )
         return self.ref_lines.add_line(key, cfg)
 
+    @renamed_kwargs(lo="start", hi="end")
     def add_span(
         self,
         key:     str,
-        lo:      float,
-        hi:      float,
+        start:      float,
+        end:      float,
         axis:    AxisID     = AxisID.X,
         color:   Optional[str] = None,
         opacity: float      = 0.18,
         label:   str        = "",
     ) -> VGroup:
-        """Shade a region between *lo* and *hi* along *axis*."""
-        return self.ref_lines.add_span(key, lo, hi, axis,
+        """Shade a region between *start* and *end* along *axis*."""
+        return self.ref_lines.add_span(key, start, end, axis,
                                        color, opacity, label)
 
     def add_bracket(
@@ -1977,8 +1982,8 @@ __all__ = [
     "AxisSpine3D",
     "TickSystem3D",
     "TickLabelSystem3D",
-    "AxisLabel3D",
-    "GridPlane3D",
+    "AxisTitle3D",
+    "AxesGridPlane3D",
     "GridSystem3D",
     "OriginDecoration3D",
     "BoundingBox3D",
@@ -1988,3 +1993,17 @@ __all__ = [
     # Master class
     "StatsAxes3D",
 ]
+
+
+# ── deprecated names (renamed so every public class name has exactly one owner) ──
+_DEPRECATED_ALIASES = {'GridPlane3D': 'AxesGridPlane3D', 'AxisLabel3D': 'AxisTitle3D'}
+
+
+def __getattr__(name):
+    new = _DEPRECATED_ALIASES.get(name)
+    if new is None:
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    import warnings
+    warnings.warn(f"{__name__}.{name} was renamed to {new}; the old name will be removed in a future release.",
+                  DeprecationWarning, stacklevel=2)
+    return globals()[new]

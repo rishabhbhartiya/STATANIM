@@ -9,7 +9,7 @@ Architecture
   Layer 1  ColorFamily        — semantically grouped color ramp (base/light/dark/muted…)
 interpolate_color = lambda c1, c2, t: _ic(ManimColor(c1), ManimColor(c2), t)
   Layer 2  DistributionPalette— per-distribution-family curated palettes
-  Layer 3  StatsTheme         — full scene theme (bg, axes, grid, annotation, …)
+  Layer 3  ColorTheme         — full scene theme (bg, axes, grid, annotation, …)
   Layer 4  Manim helpers      — gradient ramps, colormaps, diverging maps
 
 Usage
@@ -493,11 +493,11 @@ class DistributionPalette:
 
 
 # ===========================================================================
-# LAYER 3 — StatsTheme
+# LAYER 3 — ColorTheme
 # Full scene theme binding all color decisions to Manim Mobject properties.
 # ===========================================================================
 
-class ThemeMode(Enum):
+class ColorThemeMode(Enum):
     DARK       = "dark"
     LIGHT      = "light"
     PAPER      = "paper"
@@ -507,7 +507,7 @@ class ThemeMode(Enum):
 
 
 @dataclass
-class StatsTheme:
+class ColorTheme:
     """
     A complete visual theme for a Manim stats scene.
 
@@ -517,7 +517,7 @@ class StatsTheme:
 
     Parameters
     ----------
-    mode : ThemeMode
+    mode : ColorThemeMode
         Named preset this theme belongs to.
     background : StatColor
         Scene / canvas background.
@@ -543,7 +543,7 @@ class StatsTheme:
         Mapping of palette name → DistributionPalette for this theme.
     """
 
-    mode:        ThemeMode
+    mode:        ColorThemeMode
     background:  StatColor
     surface:     StatColor
     grid_major:  StatColorAlpha
@@ -631,7 +631,7 @@ class StatsTheme:
             )
 
     def __repr__(self) -> str:
-        return f"StatsTheme(mode={self.mode.value!r})"
+        return f"ColorTheme(mode={self.mode.value!r})"
 
 
 # ===========================================================================
@@ -1057,12 +1057,12 @@ BAYES_PALETTE = DistributionPalette(
 
 
 # ===========================================================================
-# LAYER 3 — StatsTheme instances
+# LAYER 3 — ColorTheme instances
 # ===========================================================================
 
-def _make_dark_theme(palettes: dict) -> StatsTheme:
-    return StatsTheme(
-        mode        = ThemeMode.DARK,
+def _make_dark_theme(palettes: dict) -> ColorTheme:
+    return ColorTheme(
+        mode        = ColorThemeMode.DARK,
         background  = BG_DARK,
         surface     = StatColor.from_hex("#161620"),
         grid_major  = GRAY_600.with_alpha(0.30),
@@ -1077,9 +1077,9 @@ def _make_dark_theme(palettes: dict) -> StatsTheme:
     )
 
 
-def _make_light_theme(palettes: dict) -> StatsTheme:
-    return StatsTheme(
-        mode        = ThemeMode.LIGHT,
+def _make_light_theme(palettes: dict) -> ColorTheme:
+    return ColorTheme(
+        mode        = ColorThemeMode.LIGHT,
         background  = BG_LIGHT,
         surface     = StatColor.from_hex("#eeecea"),
         grid_major  = GRAY_400.with_alpha(0.35),
@@ -1094,9 +1094,9 @@ def _make_light_theme(palettes: dict) -> StatsTheme:
     )
 
 
-def _make_paper_theme(palettes: dict) -> StatsTheme:
-    return StatsTheme(
-        mode        = ThemeMode.PAPER,
+def _make_paper_theme(palettes: dict) -> ColorTheme:
+    return ColorTheme(
+        mode        = ColorThemeMode.PAPER,
         background  = BG_PAPER,
         surface     = StatColor.from_hex("#f5edd8"),
         grid_major  = AMBER_600.with_alpha(0.20),
@@ -1111,10 +1111,10 @@ def _make_paper_theme(palettes: dict) -> StatsTheme:
     )
 
 
-def _make_neon_theme(palettes: dict) -> StatsTheme:
+def _make_neon_theme(palettes: dict) -> ColorTheme:
     """Neon: jet-black background, highly saturated vivid colors."""
-    return StatsTheme(
-        mode        = ThemeMode.NEON,
+    return ColorTheme(
+        mode        = ColorThemeMode.NEON,
         background  = StatColor.from_hex("#0a0a0a"),
         surface     = StatColor.from_hex("#111118"),
         grid_major  = StatColor.from_hex("#00ffcc").with_alpha(0.12),
@@ -1129,9 +1129,9 @@ def _make_neon_theme(palettes: dict) -> StatsTheme:
     )
 
 
-def _make_pastel_theme(palettes: dict) -> StatsTheme:
-    return StatsTheme(
-        mode        = ThemeMode.PASTEL,
+def _make_pastel_theme(palettes: dict) -> ColorTheme:
+    return ColorTheme(
+        mode        = ColorThemeMode.PASTEL,
         background  = StatColor.from_hex("#f2eeff"),
         surface     = StatColor.from_hex("#e8e0ff"),
         grid_major  = PURPLE_200.with_alpha(0.35),
@@ -1146,9 +1146,9 @@ def _make_pastel_theme(palettes: dict) -> StatsTheme:
     )
 
 
-def _make_monochrome_theme(palettes: dict) -> StatsTheme:
-    return StatsTheme(
-        mode        = ThemeMode.MONOCHROME,
+def _make_monochrome_theme(palettes: dict) -> ColorTheme:
+    return ColorTheme(
+        mode        = ColorThemeMode.MONOCHROME,
         background  = StatColor.from_hex("#1a1a1a"),
         surface     = StatColor.from_hex("#242424"),
         grid_major  = GRAY_600.with_alpha(0.40),
@@ -1179,7 +1179,7 @@ NEON_THEME        = _make_neon_theme(_DEFAULT_PALETTES)
 PASTEL_THEME      = _make_pastel_theme(_DEFAULT_PALETTES)
 MONOCHROME_THEME  = _make_monochrome_theme(_DEFAULT_PALETTES)
 
-THEMES: dict[str, StatsTheme] = {
+THEMES: dict[str, ColorTheme] = {
     "dark":       DARK_THEME,
     "light":      LIGHT_THEME,
     "paper":      PAPER_THEME,
@@ -1189,7 +1189,7 @@ THEMES: dict[str, StatsTheme] = {
 }
 
 
-def get_theme(name: str) -> StatsTheme:
+def get_theme(name: str) -> ColorTheme:
     """
     Retrieve a theme by name (case-insensitive).
 
@@ -1212,7 +1212,7 @@ def get_theme(name: str) -> StatsTheme:
     return THEMES[key]
 
 
-def register_theme(name: str, theme: StatsTheme) -> None:
+def register_theme(name: str, theme: ColorTheme) -> None:
     """
     Register a custom theme globally so it can be retrieved with
     :func:`get_theme`.  Overwrites an existing entry if *name* already exists.
@@ -1238,7 +1238,7 @@ class SemanticRole(Enum):
 def resolve_color(
     role: SemanticRole,
     palette_key: str = "normal",
-    theme: Optional[StatsTheme] = None,
+    theme: Optional[ColorTheme] = None,
     stop: str = "base",
 ) -> StatColor:
     """
@@ -1250,7 +1250,7 @@ def resolve_color(
         The visual role to resolve.
     palette_key : str
         Which DistributionPalette to look in (e.g. 'normal', 'inference').
-    theme : StatsTheme, optional
+    theme : ColorTheme, optional
         Theme whose palettes to use.  Defaults to DARK_THEME.
     stop : str
         Which ColorFamily stop to pull ('base', 'light', 'dark', …).
@@ -1301,8 +1301,8 @@ __all__ = [
     "ColorFamily",
     "ColorFamilyAlpha",
     "DistributionPalette",
-    "StatsTheme",
-    "ThemeMode",
+    "ColorTheme",
+    "ColorThemeMode",
     "SemanticRole",
 
     # Color family instances
@@ -1372,3 +1372,17 @@ __all__ = [
     "CMAP_DIVERGING_RES",
     "QUALITATIVE_8",
 ]
+
+
+# ── deprecated names (renamed so every public class name has exactly one owner) ──
+_DEPRECATED_ALIASES = {'StatsTheme': 'ColorTheme', 'ThemeMode': 'ColorThemeMode'}
+
+
+def __getattr__(name):
+    new = _DEPRECATED_ALIASES.get(name)
+    if new is None:
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    import warnings
+    warnings.warn(f"{__name__}.{name} was renamed to {new}; the old name will be removed in a future release.",
+                  DeprecationWarning, stacklevel=2)
+    return globals()[new]

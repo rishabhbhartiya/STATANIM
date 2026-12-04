@@ -104,6 +104,7 @@ from manim import (
     ManimColor,
     DEGREES,
 )
+from statanim.core.latex import MathTex  # LaTeX-optional versions
 interpolate_color = lambda c1, c2, t: _ic(ManimColor(c1), ManimColor(c2), t)
 
 
@@ -452,7 +453,7 @@ class _CircleArcGeometry:
 # ---------------------------------------------------------------------------
 
 class _ZoneSurface(VGroup):
-    """3D platform for one atomic zone of a Venn diagram.
+    r"""3D platform for one atomic zone of a Venn diagram.
 
     The top surface is a flat disc/patch at height ``y_level``.
     The side wall is a thin extruded ring from y=0 to y=y_level.

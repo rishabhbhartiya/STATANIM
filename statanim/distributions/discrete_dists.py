@@ -59,6 +59,7 @@ from manim import (
     ValueTracker,
     interpolate_color as _ic,
 )
+from statanim.core.latex import MathTex  # LaTeX-optional versions
 interpolate_color = lambda c1, c2, t: _ic(ManimColor(c1), ManimColor(c2), t)
 
 from ..core.base import (
@@ -79,7 +80,7 @@ from .base_dist import (
     StatsAnnotationConfig,
     FillRegionSystem,
     RepresentationMode,
-    BarConfig,
+    DistBarConfig,
 )
 
 
@@ -196,7 +197,7 @@ class BernoulliDistribution3D(DiscreteDistribution3D):
         self._formula_pos = formula_pos or np.array([3.5, 1.8, 0.0])
 
         # Use wide bars for only 2 values
-        bar_cfg = kwargs.pop("bar_cfg", BarConfig(
+        bar_cfg = kwargs.pop("bar_cfg", DistBarConfig(
             bar_width_ratio=0.55,
             bar_depth=0.25,
             show_bar_labels=True,
@@ -360,7 +361,7 @@ class BinomialDistribution3D(DiscreteDistribution3D):
         self._formula_pos = formula_pos or np.array([3.5, 2.5, 0.0])
 
         mode_k = int(math.floor((n + 1) * p))
-        bar_cfg = kwargs.pop("bar_cfg", BarConfig(
+        bar_cfg = kwargs.pop("bar_cfg", DistBarConfig(
             bar_width_ratio=0.72,
             bar_depth=0.18,
             show_bar_labels=n <= 15,
@@ -632,7 +633,7 @@ class PoissonDistribution3D(DiscreteDistribution3D):
         self._formula_pos = formula_pos or np.array([3.5, 2.5, 0.0])
         mode_k = int(math.floor(lam))
 
-        bar_cfg = kwargs.pop("bar_cfg", BarConfig(
+        bar_cfg = kwargs.pop("bar_cfg", DistBarConfig(
             bar_width_ratio=0.68,
             bar_depth=0.18,
             show_bar_labels=lam <= 12,
@@ -835,7 +836,7 @@ class GeometricDistribution3D(DiscreteDistribution3D):
     ) -> None:
         self._formula_pos = formula_pos or np.array([3.5, 2.2, 0.0])
 
-        bar_cfg = kwargs.pop("bar_cfg", BarConfig(
+        bar_cfg = kwargs.pop("bar_cfg", DistBarConfig(
             bar_width_ratio=0.65,
             bar_depth=0.18,
             show_bar_labels=False,
@@ -1012,7 +1013,7 @@ class NegativeBinomialDistribution3D(DiscreteDistribution3D):
     ) -> None:
         self._formula_pos = formula_pos or np.array([3.5, 2.5, 0.0])
 
-        bar_cfg = kwargs.pop("bar_cfg", BarConfig(
+        bar_cfg = kwargs.pop("bar_cfg", DistBarConfig(
             bar_width_ratio=0.68,
             bar_depth=0.18,
             show_bar_labels=False,
@@ -1184,7 +1185,7 @@ class HypergeometricDistribution3D(DiscreteDistribution3D):
     ) -> None:
         self._formula_pos = formula_pos or np.array([3.5, 2.5, 0.0])
 
-        bar_cfg = kwargs.pop("bar_cfg", BarConfig(
+        bar_cfg = kwargs.pop("bar_cfg", DistBarConfig(
             bar_width_ratio=0.68,
             bar_depth=0.20,
             show_bar_labels=True,
@@ -1391,7 +1392,7 @@ class DiscreteUniformDistribution3D(DiscreteDistribution3D):
         n  = hi - lo + 1
         p0 = 1.0 / n if n > 0 else 1.0
 
-        bar_cfg = kwargs.pop("bar_cfg", BarConfig(
+        bar_cfg = kwargs.pop("bar_cfg", DistBarConfig(
             bar_width_ratio=0.70,
             bar_depth=0.20,
             show_bar_labels=n <= 12,
@@ -1577,7 +1578,7 @@ class MultinomialDistribution3D(DiscreteDistribution3D):
 
         # We build a Binomial for the first marginal as the base dist_fn
         # Full multinomial PMF visualisation uses grouped bars in _build_body
-        bar_cfg = kwargs.pop("bar_cfg", BarConfig(
+        bar_cfg = kwargs.pop("bar_cfg", DistBarConfig(
             bar_width_ratio=0.55,
             bar_depth=0.22,
             show_bar_labels=True,
@@ -1672,7 +1673,7 @@ class MultinomialDistribution3D(DiscreteDistribution3D):
         """Shade all bars for category i by highlighting the entire x-range."""
         key = key or f"multi_cat_{i}"
         n   = max(1, int(round(self.params.get("n"))))
-        return self.shade_region(key, lo=-0.5, hi=float(n) + 0.5,
+        return self.shade_region(key, x_min=-0.5, x_max=float(n) + 0.5,
                                   color=self._palette.distribution_palette[
                                       i % len(self._palette.distribution_palette)],
                                   opacity=0.20)

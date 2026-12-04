@@ -8,7 +8,7 @@ Design philosophy
 Physical props (coins, dice) are the most concrete way to introduce
 probability.  These animations are built at two levels:
 
-    Geometry level   – ``Coin3D`` and ``Die3D`` are cylindrical /
+    Geometry level   – ``SimpleCoin3D`` and ``SimpleDie3D`` are cylindrical /
                        polyhedral VGroup objects with correctly labelled
                        faces, independent shading, and gloss highlights.
                        They stand in for the future ``props/coin.py`` and
@@ -43,8 +43,8 @@ Teaching animations
 
 Classes
 -------
-Coin3D
-Die3D
+SimpleCoin3D
+SimpleDie3D
 CoinFlipAnimation
 DieRollAnimation
 BinomialAccumulator
@@ -73,11 +73,11 @@ Usage
     #   manim -pql flip_roll.py CoinFlipScene
 
     # Embed in your own scene:
-    from statanim.animations.flip_roll import CoinFlipAnimation, Coin3D
+    from statanim.animations.flip_roll import CoinFlipAnimation, SimpleCoin3D
 
     class MyScene(ThreeDScene):
         def construct(self):
-            coin = Coin3D(radius=0.5, thickness=0.12)
+            coin = SimpleCoin3D(radius=0.5, thickness=0.12)
             self.add(coin)
             flip = CoinFlipAnimation(coin, outcome="heads", arc_height=2.0)
             self.play(flip.animate(self))
@@ -103,6 +103,7 @@ from manim import (
     ManimColor, color_to_rgb, rgba_to_color, color_to_rgba,
     rate_functions, smooth,
 )
+from statanim.core.latex import MathTex  # LaTeX-optional versions
 
 # ---------------------------------------------------------------------------
 # Colour helpers
@@ -127,10 +128,10 @@ def _lerp_color(a: ManimColor, b: ManimColor, t: float) -> ManimColor:
 
 
 # ---------------------------------------------------------------------------
-# Coin3D
+# SimpleCoin3D
 # ---------------------------------------------------------------------------
 
-class Coin3D(VGroup):
+class SimpleCoin3D(VGroup):
     """A 3D coin prop: a flat cylinder with distinct faces.
 
     Geometry
@@ -288,22 +289,22 @@ class Coin3D(VGroup):
     def get_position(self) -> np.ndarray:
         return self.get_center()
 
-    def show_heads(self) -> "Coin3D":
+    def show_heads(self) -> "SimpleCoin3D":
         """Orient the coin so heads (H) faces upward (+z)."""
         # Ensure face_heads is at top — default orientation is already heads-up
         return self
 
-    def show_tails(self) -> "Coin3D":
+    def show_tails(self) -> "SimpleCoin3D":
         """Orient the coin so tails (T) faces upward (+z)."""
         self.rotate(PI, axis=RIGHT)
         return self
 
 
 # ---------------------------------------------------------------------------
-# Die3D
+# SimpleDie3D
 # ---------------------------------------------------------------------------
 
-class Die3D(VGroup):
+class SimpleDie3D(VGroup):
     """A 3D six-sided die (D6) with pip dots on each face.
 
     Geometry
@@ -742,14 +743,14 @@ class CoinFlipAnimation:
 
     Usage::
 
-        coin = Coin3D(position=np.array([0, 0, 0]))
+        coin = SimpleCoin3D(position=np.array([0, 0, 0]))
         flip = CoinFlipAnimation(coin, outcome="heads")
         # inside a ThreeDScene.construct:
         self.play(*flip.build(self))
 
     Parameters
     ----------
-    coin : Coin3D
+    coin : SimpleCoin3D
         The coin to animate.  It is modified in place.
     outcome : str
         ``"heads"`` or ``"tails"``.
@@ -762,7 +763,7 @@ class CoinFlipAnimation:
 
     def __init__(
         self,
-        coin: Coin3D,
+        coin: SimpleCoin3D,
         outcome: str = "heads",
         config: Optional[FlipConfig] = None,
         rest_position: Optional[np.ndarray] = None,
@@ -906,13 +907,13 @@ class DieRollAnimation:
 
     Usage::
 
-        die = Die3D(position=np.array([0, 0, 0.4]))
+        die = SimpleDie3D(position=np.array([0, 0, 0.4]))
         roll = DieRollAnimation(die, outcome=4, config=RollConfig(roll_style="toss"))
         self.play(*roll.build(self))
 
     Parameters
     ----------
-    die : Die3D
+    die : SimpleDie3D
         The die to animate.
     outcome : int
         The face value (1–6) that lands face-up.
@@ -934,7 +935,7 @@ class DieRollAnimation:
 
     def __init__(
         self,
-        die: Die3D,
+        die: SimpleDie3D,
         outcome: int = 1,
         config: Optional[RollConfig] = None,
         rest_position: Optional[np.ndarray] = None,
@@ -1705,7 +1706,7 @@ class CoinFlipScene(ThreeDScene):
         self.set_camera_orientation(phi=65 * DEGREES, theta=-45 * DEGREES)
         self.begin_ambient_camera_rotation(rate=0.05)
 
-        coin = Coin3D(radius=0.48, thickness=0.11)
+        coin = SimpleCoin3D(radius=0.48, thickness=0.11)
         self.add(coin)
         self.wait(0.3)
 
@@ -1720,7 +1721,7 @@ class CoinFlipScene(ThreeDScene):
                 trail_opacity=0.30,
                 trail_n_dots=10,
             )
-            c = Coin3D(radius=0.48, thickness=0.11,
+            c = SimpleCoin3D(radius=0.48, thickness=0.11,
                        position=np.array([x_pos, 0, 0]))
             self.add(c)
             flip = CoinFlipAnimation(c, outcome=outcome, config=cfg, scene=self)
@@ -1741,7 +1742,7 @@ class DieRollScene(ThreeDScene):
         self.begin_ambient_camera_rotation(rate=0.04)
 
         for outcome, x, style in [(3, -2.5, "toss"), (5, 0.0, "roll"), (1, 2.5, "drop")]:
-            die = Die3D(size=0.38, position=np.array([x, 0.0, 0.38]))
+            die = SimpleDie3D(size=0.38, position=np.array([x, 0.0, 0.38]))
             self.add(die)
 
             cfg = RollConfig(
@@ -1849,3 +1850,17 @@ class DiceSumScene(ThreeDScene):
         self.add_fixed_orientation_mobjects(title3)
         self.add(title3)
         self.wait(2)
+
+
+# ── deprecated names (renamed so every public class name has exactly one owner) ──
+_DEPRECATED_ALIASES = {'Coin3D': 'SimpleCoin3D', 'Die3D': 'SimpleDie3D'}
+
+
+def __getattr__(name):
+    new = _DEPRECATED_ALIASES.get(name)
+    if new is None:
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    import warnings
+    warnings.warn(f"{__name__}.{name} was renamed to {new}; the old name will be removed in a future release.",
+                  DeprecationWarning, stacklevel=2)
+    return globals()[new]

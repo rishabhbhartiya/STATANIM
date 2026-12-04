@@ -45,8 +45,8 @@ Shading API
 -----------
 ::
 
-    dist.shade_region("reject_right", lo=1.96,  hi=np.inf)
-    dist.shade_region("reject_left",  lo=-np.inf, hi=-1.96)
+    dist.shade_region("reject_right", x_min=1.96,  x_max=np.inf)
+    dist.shade_region("reject_left",  x_min=-np.inf, x_max=-1.96)
     dist.shade_central("ci_95", coverage=0.95)
     dist.shade_by_sigma("1_sigma", n_sigma=1)
     dist.remove_shade("reject_right")
@@ -91,6 +91,7 @@ from manim import (
     interpolate_color as _ic, smooth, there_and_back,
     ValueTracker, always_redraw, rate_functions,
 )
+from statanim.core.latex import DecimalNumber, MathTex  # LaTeX-optional versions
 interpolate_color = lambda c1, c2, t: _ic(ManimColor(c1), ManimColor(c2), t)
 
 from ..core.base import (
@@ -112,6 +113,7 @@ from ..axes.axes3d import (
     StatsAxes3D, AxesConfig, AxisID, GridStyle,
     ReferenceLineConfig,
 )
+from statanim.core.compat import renamed_kwargs
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -166,14 +168,14 @@ class DistributionCurveConfig:
 @dataclass
 class ShadeRegionConfig:
     """Style for one shaded probability region."""
-    lo:              float              = -math.inf
-    hi:              float              =  math.inf
+    x_min:           float              = -math.inf
+    x_max:           float              =  math.inf
     color:           Optional[str]      = None    # None → theme.positive
     fill_opacity:    float              = 0.38
     fill_style:      ShadeFillStyle     = ShadeFillStyle.SOLID
     stroke_width:    float              = 1.5
     stroke_opacity:  float              = 0.7
-    # Label showing P(lo ≤ X ≤ hi)
+    # Label showing P(x_min ≤ X ≤ x_max)
     show_label:      bool               = True
     label_is_math:   bool               = True
     label_font_size: float              = 22
@@ -423,8 +425,8 @@ class FillRegionSystem(VGroup):
         c  = cfg.color or t.positive
 
         # Clip x to [lo, hi]
-        lo = cfg.lo if not math.isinf(cfg.lo) else x.min()
-        hi = cfg.hi if not math.isinf(cfg.hi) else x.max()
+        lo = cfg.x_min if not math.isinf(cfg.x_min) else x.min()
+        hi = cfg.x_max if not math.isinf(cfg.x_max) else x.max()
         lo = max(lo, x.min());  hi = min(hi, x.max())
         mask = (x >= lo) & (x <= hi)
         xc, yc = x[mask], y[mask]
@@ -717,7 +719,7 @@ class MomentMarkerSystem(VGroup):
             arr = Arrow3D(scene_top + UP * 0.3, scene_top,
                           color=color,
                           thickness=0.012,
-                          tip_length=0.12)
+                          height=0.12)
             grp.add(arr)
 
         # Dot at curve height
@@ -1329,18 +1331,19 @@ class BaseDistribution3D(StatsObject3D):
 
     # ── shading API ───────────────────────────────────────────────────────
 
+    @renamed_kwargs(lo="x_min", hi="x_max")
     def shade_region(
         self,
         key:     str,
-        lo:      float = -math.inf,
-        hi:      float =  math.inf,
+        x_min:      float = -math.inf,
+        x_max:      float =  math.inf,
         color:   Optional[str]  = None,
         opacity: float          = 0.38,
         style:   ShadeFillStyle = ShadeFillStyle.SOLID,
         label:   bool           = True,
     ) -> VGroup:
-        """Shade the area under the curve between *lo* and *hi*."""
-        cfg = ShadeRegionConfig(lo=lo, hi=hi, color=color,
+        """Shade the area under the curve between *x_min* and *x_max*."""
+        cfg = ShadeRegionConfig(x_min=x_min, x_max=x_max, color=color,
                                 fill_opacity=opacity,
                                 fill_style=style,
                                 show_label=label)
@@ -1351,13 +1354,13 @@ class BaseDistribution3D(StatsObject3D):
         self, key: str, x: float, **kwargs
     ) -> VGroup:
         """Shade the left tail P(X ≤ x)."""
-        return self.shade_region(key, lo=-math.inf, hi=x, **kwargs)
+        return self.shade_region(key, x_min=-math.inf, x_max=x, **kwargs)
 
     def shade_tail_right(
         self, key: str, x: float, **kwargs
     ) -> VGroup:
         """Shade the right tail P(X ≥ x)."""
-        return self.shade_region(key, lo=x, hi=math.inf, **kwargs)
+        return self.shade_region(key, x_min=x, x_max=math.inf, **kwargs)
 
     def shade_central(
         self,
@@ -1370,7 +1373,7 @@ class BaseDistribution3D(StatsObject3D):
         alpha = 1.0 - coverage
         lo    = float(self._dist_fn.ppf(alpha / 2))
         hi    = float(self._dist_fn.ppf(1 - alpha / 2))
-        return self.shade_region(key, lo=lo, hi=hi,
+        return self.shade_region(key, x_min=lo, x_max=hi,
                                  color=color or self._palette.positive,
                                  **kwargs)
 
@@ -1386,8 +1389,8 @@ class BaseDistribution3D(StatsObject3D):
         mu    = self._result.mean
         sigma = math.sqrt(max(self._result.variance or 0, 0))
         return self.shade_region(key,
-                                 lo=mu - n_sigma * sigma,
-                                 hi=mu + n_sigma * sigma,
+                                 x_min=mu - n_sigma * sigma,
+                                 x_max=mu + n_sigma * sigma,
                                  **kwargs)
 
     def remove_shade(self, key: str) -> None:
@@ -1679,7 +1682,7 @@ class ContinuousDistribution3D(BaseDistribution3D):
 # ─────────────────────────────────────────────────────────────────────────────
 
 @dataclass
-class BarConfig:
+class DistBarConfig:
     """Visual config for PMF bar geometry."""
     bar_width_ratio:    float          = 0.72   # fraction of bin width
     bar_color:          Optional[str]  = None   # None → theme.primary
@@ -1721,10 +1724,10 @@ class DiscreteDistribution3D(BaseDistribution3D):
     def __init__(
         self,
         *args,
-        bar_cfg: Optional[BarConfig] = None,
+        bar_cfg: Optional[DistBarConfig] = None,
         **kwargs,
     ) -> None:
-        self._bar_cfg = bar_cfg or BarConfig()
+        self._bar_cfg = bar_cfg or DistBarConfig()
         super().__init__(*args, **kwargs)
 
     def _build_body(self, result: DistributionResult) -> VGroup:
@@ -1922,7 +1925,7 @@ __all__ = [
     "StatsAnnotationConfig",
     "ProbeConfig",
     "ComparisonConfig",
-    "BarConfig",
+    "DistBarConfig",
     # Sub-systems
     "ParameterTrackerSystem",
     "FillRegionSystem",
@@ -1935,3 +1938,23 @@ __all__ = [
     "ContinuousDistribution3D",
     "DiscreteDistribution3D",
 ]
+
+
+# ── deprecated names (renamed so every public class name has exactly one owner) ──
+_DEPRECATED_ALIASES = {'BarConfig': 'DistBarConfig'}
+
+
+def __getattr__(name):
+    new = _DEPRECATED_ALIASES.get(name)
+    if new is None:
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    import warnings
+    warnings.warn(f"{__name__}.{name} was renamed to {new}; the old name will be removed in a future release.",
+                  DeprecationWarning, stacklevel=2)
+    return globals()[new]
+
+
+# Backwards compatibility: ShadeRegionConfig(lo=..., hi=...) and cfg.lo / cfg.hi still work.
+ShadeRegionConfig.__init__ = renamed_kwargs(lo="x_min", hi="x_max")(ShadeRegionConfig.__init__)
+ShadeRegionConfig.lo = property(lambda self: self.x_min, lambda self, v: setattr(self, "x_min", v))
+ShadeRegionConfig.hi = property(lambda self: self.x_max, lambda self, v: setattr(self, "x_max", v))

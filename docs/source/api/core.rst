@@ -46,3 +46,19 @@ TeX and Formula Utilities
    :members:
    :show-inheritance:
    :member-order: bysource
+
+Flat axes (LaTeX-free)
+----------------------
+
+.. automodule:: statanim.core.flat
+   :members:
+   :show-inheritance:
+   :member-order: bysource
+
+LaTeX-optional text
+-------------------
+
+.. automodule:: statanim.core.latex
+   :members:
+   :show-inheritance:
+   :member-order: bysource

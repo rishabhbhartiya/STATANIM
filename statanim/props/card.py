@@ -83,6 +83,7 @@ try:
         # Colors
         interpolate_color as _ic,
     )
+    from statanim.core.latex import MathTex, Tex  # LaTeX-optional versions
     _MANIM_AVAILABLE = True
 except ImportError:
     _MANIM_AVAILABLE = False

@@ -137,7 +137,7 @@ if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser()
     parser.add_argument("directory")
-    parser.add_argument("-o", "--output", default="API_REFERENCE.md")
+    parser.add_argument("-o", "--output", default="docs/reference/api_outline.md")
     args = parser.parse_args()
 
     modules = extract_dir(args.directory)

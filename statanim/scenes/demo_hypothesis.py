@@ -1,7 +1,7 @@
 """
 statanim/scenes/demo_hypothesis.py
 =======================================
-HypothesisDemo — A complete, cinematic hypothesis testing demonstration
+HypothesisDemoScene — A complete, cinematic hypothesis testing demonstration
 scene for Manim statistics animations.
 
 Story arc (7 acts)
@@ -98,6 +98,7 @@ from manim import (
     rate_functions,
     VMobject,
 )
+from statanim.core.latex import MathTex  # LaTeX-optional versions
 interpolate_color = lambda c1, c2, t: _ic(ManimColor(c1), ManimColor(c2), t)
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -1133,14 +1134,14 @@ class _DecisionFlowchart(VGroup):
 # The full demo scene
 # ─────────────────────────────────────────────────────────────────────────────
 
-class HypothesisDemo(Scene):
+class HypothesisDemoScene(Scene):
     """
     Complete hypothesis testing cinematic demonstration.
 
     Run with:
-        manim -pql demo_hypothesis.py HypothesisDemo
+        manim -pql demo_hypothesis.py HypothesisDemoScene
     For high quality:
-        manim -pqh demo_hypothesis.py HypothesisDemo
+        manim -pqh demo_hypothesis.py HypothesisDemoScene
     """
 
     def construct(self):
@@ -1790,3 +1791,17 @@ class HypothesisDemo(Scene):
         self.wait(2.0)
         self.play(FadeOut(VGroup(bg_end, title_end, sub_end)),
                   run_time=0.9)
+
+
+# ── deprecated names (renamed so every public class name has exactly one owner) ──
+_DEPRECATED_ALIASES = {'HypothesisDemo': 'HypothesisDemoScene'}
+
+
+def __getattr__(name):
+    new = _DEPRECATED_ALIASES.get(name)
+    if new is None:
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    import warnings
+    warnings.warn(f"{__name__}.{name} was renamed to {new}; the old name will be removed in a future release.",
+                  DeprecationWarning, stacklevel=2)
+    return globals()[new]

@@ -100,6 +100,7 @@ from manim import (
     # Utilities
     rate_functions, smooth,
 )
+from statanim.core.latex import MathTex  # LaTeX-optional versions
 interpolate_color = lambda c1, c2, t: _ic(ManimColor(c1), ManimColor(c2), t)
 
 # ---------------------------------------------------------------------------

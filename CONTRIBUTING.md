@@ -33,3 +33,14 @@ Thank you for your interest in contributing!
 ## Questions?
 Open a [GitHub Discussion](https://github.com/rishabhbhartiya/statanim/discussions)
 or email rishabh.bhartiya.in@gmail.com
+
+## API conventions and checks
+
+- Follow the naming rules in `docs/source/api_conventions.rst` (`x_min`/`x_max`, `start`/`end`, `ci_lower`/`ci_upper`).
+  When you rename something public, keep the old name working with `statanim.core.compat.renamed_kwargs`
+  (keywords) or a module-level `__getattr__` alias (classes) so users get a `DeprecationWarning`, not an error.
+- Every public class name must be unique (`tests/test_naming.py`). After adding public classes run
+  `python scripts/gen_exports.py`.
+- New topic classes should build on `statanim.core.flat.StagedGroup` / `FlatAxes` (flat, LaTeX-free, layers stay attached).
+- Run `pytest` (add `--run-render` for real renders) and `sphinx-build -W -b html docs/source docs/_build/html`.
+- Gallery GIFs: `python scripts/make_gifs.py`.

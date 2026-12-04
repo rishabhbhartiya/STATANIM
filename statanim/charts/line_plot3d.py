@@ -111,6 +111,8 @@ from manim import (
     rate_functions,
     smooth,
 )
+from statanim.core.latex import MathTex  # LaTeX-optional versions
+from statanim.core.compat import renamed_kwargs
 interpolate_color = lambda c1, c2, t: _ic(ManimColor(c1), ManimColor(c2), t)
 
 # ---------------------------------------------------------------------------
@@ -1041,19 +1043,20 @@ class LineSeries3D(VGroup):
     # Styling utilities
     # ------------------------------------------------------------------
 
+    @renamed_kwargs(x_lo="x_min", x_hi="x_max")
     def highlight_range(
         self,
-        x_lo: float,
-        x_hi: float,
+        x_min: float,
+        x_max: float,
         color: ManimColor = YELLOW,
         opacity: float = 0.35,
     ) -> AreaFill3D:
-        """Shade the area under the curve between *x_lo* and *x_hi*.
+        """Shade the area under the curve between *x_min* and *x_max*.
 
         Returns the ``AreaFill3D`` so the caller can animate it with
         ``FadeIn`` or ``Create``.
         """
-        mask = (self.raw_points[:, 0] >= x_lo) & (self.raw_points[:, 0] <= x_hi)
+        mask = (self.raw_points[:, 0] >= x_min) & (self.raw_points[:, 0] <= x_max)
         if not np.any(mask):
             return AreaFill3D(self.raw_points[:1], floor_z=self.cfg.z_floor)
 
@@ -1064,13 +1067,13 @@ class LineSeries3D(VGroup):
         zs = self.raw_points[:, 2]
 
         # Left boundary
-        lo_z = float(np.interp(x_lo, xs, zs))
-        hi_z = float(np.interp(x_hi, xs, zs))
+        lo_z = float(np.interp(x_min, xs, zs))
+        hi_z = float(np.interp(x_max, xs, zs))
 
         full_pts = np.vstack([
-            [[x_lo, self.y_position, lo_z]],
+            [[x_min, self.y_position, lo_z]],
             region_pts,
-            [[x_hi, self.y_position, hi_z]],
+            [[x_max, self.y_position, hi_z]],
         ])
 
         fill = AreaFill3D(
@@ -1449,15 +1452,16 @@ class CDFLine3D(VGroup):
         self.add(fill)
         return fill
 
+    @renamed_kwargs(x_lo="x_min", x_hi="x_max")
     def shade_between(
         self,
-        x_lo: float,
-        x_hi: float,
+        x_min: float,
+        x_max: float,
         color: ManimColor = ManimColor("#2DAA6E"),
         opacity: float = 0.35,
     ) -> AreaFill3D:
-        """Shade the CDF band between *x_lo* and *x_hi*."""
-        return self.series.highlight_range(x_lo, x_hi, color=color, opacity=opacity)
+        """Shade the CDF band between *x_min* and *x_max*."""
+        return self.series.highlight_range(x_min, x_max, color=color, opacity=opacity)
 
     def add_critical_marker(
         self,
@@ -1594,14 +1598,15 @@ class TimeSeriesPlot3D(VGroup):
 
     # ------------------------------------------------------------------
 
+    @renamed_kwargs(x_lo="x_min", x_hi="x_max")
     def add_rolling_window(
         self,
-        x_lo: float,
-        x_hi: float,
+        x_min: float,
+        x_max: float,
         color: ManimColor = ManimColor("#E0AA40"),
         opacity: float = 0.18,
     ) -> AreaFill3D:
-        """Add a vertical highlight band between *x_lo* and *x_hi*.
+        """Add a vertical highlight band between *x_min* and *x_max*.
 
         The band spans from z_floor to max(z_values) and is a flat
         rectangular region in the xz-plane.
@@ -1611,10 +1616,10 @@ class TimeSeriesPlot3D(VGroup):
         y = self.y_position
 
         band_pts = np.array([
-            [x_lo, y, z_max],
-            [x_hi, y, z_max],
-            [x_hi, y, floor_z],
-            [x_lo, y, floor_z],
+            [x_min, y, z_max],
+            [x_max, y, z_max],
+            [x_max, y, floor_z],
+            [x_min, y, floor_z],
         ])
         # Reverse lower half for Polygon winding
         rect = Polygon(

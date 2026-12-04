@@ -87,6 +87,7 @@ from manim import (
     # Utilities
     rate_functions,
 )
+from statanim.core.latex import MathTex  # LaTeX-optional versions
 interpolate_color = lambda c1, c2, t: _ic(ManimColor(c1), ManimColor(c2), t)
 
 # Re-use colour helpers from grid3d (copy inline to keep the module

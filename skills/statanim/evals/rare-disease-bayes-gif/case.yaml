@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: rare-disease-bayes-gif
+expected_outcome: |
+  A natural-frequency Bayes animation as a GIF using prevalence 0.005, sensitivity 0.95 and false positive rate 0.04, and a reply that explains the posterior probability of roughly 10-11%.

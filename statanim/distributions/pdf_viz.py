@@ -112,6 +112,8 @@ from manim import (
     ManimColor, color_to_rgb, rgba_to_color, color_to_rgba,
     rate_functions, smooth,
 )
+from statanim.core.latex import MathTex  # LaTeX-optional versions
+from statanim.core.compat import renamed_kwargs
 
 # ---------------------------------------------------------------------------
 # Shared colour helpers
@@ -1339,23 +1341,24 @@ class PDFVisualizer3D(VGroup):
     # Public layer API
     # ------------------------------------------------------------------
 
+    @renamed_kwargs(x_lo="x_min", x_hi="x_max")
     def shade_region(
         self,
-        x_lo: float,
-        x_hi: float,
+        x_min: float,
+        x_max: float,
         color: Optional[ManimColor] = None,
         label: bool = True,
         label_fmt: str = "P = {p:.{d}f}",
         scene: Optional[ThreeDScene] = None,
     ) -> VGroup:
-        """Shade the PDF region between *x_lo* and *x_hi*.
+        """Shade the PDF region between *x_min* and *x_max*.
 
-        Computes P(x_lo ≤ X ≤ x_hi) by numerical integration and adds
+        Computes P(x_min ≤ X ≤ x_max) by numerical integration and adds
         an optional probability label above the shaded region.
 
         Parameters
         ----------
-        x_lo, x_hi : float
+        x_min, x_max : float
             Region boundaries in data coordinates.
         color : ManimColor or None
             Uses next colour from ``cfg.region_colors`` if None.
@@ -1375,8 +1378,8 @@ class PDFVisualizer3D(VGroup):
         self._region_count += 1
 
         # Clip to visible x range
-        lo = max(x_lo, self._x_min)
-        hi = min(x_hi, self._x_max)
+        lo = max(x_min, self._x_min)
+        hi = min(x_max, self._x_max)
 
         # Find curve points within [lo, hi]
         mask = (self._xs >= lo) & (self._xs <= hi)

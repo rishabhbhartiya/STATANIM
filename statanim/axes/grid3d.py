@@ -5,7 +5,7 @@ Production-quality 3D grid system for statistical visualizations.
 
 Classes
 -------
-GridConfig
+FullGridConfig
     Dataclass holding all styling parameters for a grid plane.
 
 GridPlane3D
@@ -40,7 +40,7 @@ GridSnapHelper
 Usage example
 -------------
     from manim import *
-    from statanim.axes.grid3d import FullGrid3D, GridConfig
+    from statanim.axes.grid3d import FullGrid3D, FullGridConfig
 
     class Demo(ThreeDScene):
         def construct(self):
@@ -76,6 +76,7 @@ from manim import (
     Scene,
     config,
 )
+from statanim.core.latex import DecimalNumber, MathTex  # LaTeX-optional versions
 interpolate_color = lambda c1, c2, t: _ic(ManimColor(c1), ManimColor(c2), t)
 
 # ---------------------------------------------------------------------------
@@ -98,11 +99,11 @@ def _fade_color(
 
 
 # ---------------------------------------------------------------------------
-# GridConfig
+# FullGridConfig
 # ---------------------------------------------------------------------------
 
 @dataclass
-class GridConfig:
+class FullGridConfig:
     """All visual parameters for a single grid plane.
 
     Attributes
@@ -164,7 +165,7 @@ class GridConfig:
 
 # Default theme presets
 
-DARK_GRID = GridConfig(
+DARK_GRID = FullGridConfig(
     major_color=ManimColor("#4A90D9"),
     minor_color=ManimColor("#3A70A9"),
     zero_color=ManimColor("#88BBFF"),
@@ -175,7 +176,7 @@ DARK_GRID = GridConfig(
     fill_opacity=0.06,
 )
 
-LIGHT_GRID = GridConfig(
+LIGHT_GRID = FullGridConfig(
     major_color=ManimColor("#607080"),
     minor_color=ManimColor("#9AABB8"),
     zero_color=ManimColor("#2244AA"),
@@ -186,7 +187,7 @@ LIGHT_GRID = GridConfig(
     fill_opacity=0.08,
 )
 
-STATS_GRID = GridConfig(
+STATS_GRID = FullGridConfig(
     major_color=ManimColor("#5B7FA6"),
     minor_color=ManimColor("#3D5A78"),
     zero_color=ManimColor("#E0AA40"),
@@ -228,7 +229,7 @@ class GridPlane3D(VGroup):
         Number of minor divisions per major step (0 = no minors).
     origin : np.ndarray
         3D point where u=0, v=0 maps.
-    config : GridConfig
+    config : FullGridConfig
         Visual styling config.  If *None*, uses ``STATS_GRID``.
     label_u_values : bool
         Whether to add tick-value labels along the u-axis edge.
@@ -254,7 +255,7 @@ class GridPlane3D(VGroup):
         v_range: Tuple[float, float, float] = (-4, 4, 1),
         minor_subdivisions: int = 4,
         origin: np.ndarray = ORIGIN,
-        config: Optional[GridConfig] = None,
+        config: Optional[FullGridConfig] = None,
         label_u_values: bool = False,
         label_v_values: bool = False,
         label_font_size: int = 18,
@@ -756,7 +757,7 @@ class FloatingGrid3D(GridPlane3D):
         Minor subdivision count per major step.
     axis_u, axis_v : np.ndarray
         Plane basis vectors.
-    config : GridConfig
+    config : FullGridConfig
         Visual config. Defaults to ``STATS_GRID``.
     """
 
@@ -769,7 +770,7 @@ class FloatingGrid3D(GridPlane3D):
         minor_subdivisions: int = 4,
         axis_u: np.ndarray = RIGHT,
         axis_v: np.ndarray = UP,
-        config: Optional[GridConfig] = None,
+        config: Optional[FullGridConfig] = None,
         **kwargs,
     ):
         hw = width / 2
@@ -799,7 +800,7 @@ class FullGrid3D(VGroup):
         (min, max, step) for each axis.
     minor_subdivisions : int
         Minor subdivisions per major step (applies to all planes).
-    config : GridConfig
+    config : FullGridConfig
         Shared visual config.  If *None*, uses ``STATS_GRID``.
     show_xy : bool
         Whether to include the XY (floor) plane.
@@ -824,7 +825,7 @@ class FullGrid3D(VGroup):
         y_range: Tuple[float, float, float] = (-4, 4, 1),
         z_range: Tuple[float, float, float] = (0, 5, 1),
         minor_subdivisions: int = 4,
-        config: Optional[GridConfig] = None,
+        config: Optional[FullGridConfig] = None,
         show_xy: bool = True,
         show_xz: bool = True,
         show_yz: bool = True,
@@ -842,7 +843,7 @@ class FullGrid3D(VGroup):
 
         # XY plane (floor) — normal is Z
         if show_xy:
-            xy_cfg = GridConfig(**cfg.__dict__)  # copy
+            xy_cfg = FullGridConfig(**cfg.__dict__)  # copy
             self.xy_plane = GridPlane3D(
                 axis_u=RIGHT,
                 axis_v=OUT,        # Manim's OUT = +y direction (in 3D scene)
@@ -859,7 +860,7 @@ class FullGrid3D(VGroup):
 
         # XZ plane (back wall) — normal is Y
         if show_xz:
-            xz_cfg = GridConfig(**cfg.__dict__)
+            xz_cfg = FullGridConfig(**cfg.__dict__)
             # Make the xz plane slightly more transparent to not overwhelm
             xz_cfg.major_opacity = cfg.major_opacity * 0.75
             xz_cfg.minor_opacity = cfg.minor_opacity * 0.75
@@ -880,7 +881,7 @@ class FullGrid3D(VGroup):
 
         # YZ plane (side wall) — normal is X
         if show_yz:
-            yz_cfg = GridConfig(**cfg.__dict__)
+            yz_cfg = FullGridConfig(**cfg.__dict__)
             yz_cfg.major_opacity = cfg.major_opacity * 0.65
             yz_cfg.minor_opacity = cfg.minor_opacity * 0.65
             yz_cfg.fill_opacity = cfg.fill_opacity * 0.40
@@ -1126,3 +1127,17 @@ def make_stats_grid(
         show_bounding_box=show_bounding_box,
         label_axes=label_axes,
     )
+
+
+# ── deprecated names (renamed so every public class name has exactly one owner) ──
+_DEPRECATED_ALIASES = {'GridConfig': 'FullGridConfig'}
+
+
+def __getattr__(name):
+    new = _DEPRECATED_ALIASES.get(name)
+    if new is None:
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    import warnings
+    warnings.warn(f"{__name__}.{name} was renamed to {new}; the old name will be removed in a future release.",
+                  DeprecationWarning, stacklevel=2)
+    return globals()[new]
